@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  service:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [world, witness, game]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build PHP image
+        run: docker build --target dev -t chrono-php:ci -f infra/docker/php/Dockerfile infra/docker/php
+
+      - name: Checks
+        run: |
+          # Користувач контейнера (uid 1000) має писати в каталог сервісу.
+          sudo chown -R 1000:1000 services/${{ matrix.service }}
+          docker run --rm \
+            -v "$PWD/services/${{ matrix.service }}:/app" \
+            -v "$PWD/infra:/infra:ro" \
+            chrono-php:ci \
+            sh -c 'composer install --no-interaction --no-progress && composer ci && sh /infra/check-arch-probe.sh'

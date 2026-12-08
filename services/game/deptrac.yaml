@@ -1,0 +1,23 @@
+deptrac:
+  paths: [./src]
+  layers:
+    - name: Domain
+      collectors: [{ type: directory, value: 'src/[^/]+/Domain/.*' }]
+    - name: Application
+      collectors: [{ type: directory, value: 'src/[^/]+/Application/.*' }]
+    - name: Infrastructure
+      collectors: [{ type: directory, value: 'src/[^/]+/Infrastructure/.*' }]
+    - name: Ui
+      collectors: [{ type: directory, value: 'src/[^/]+/Ui/.*' }]
+    - name: MessengerAttribute
+      collectors: [{ type: classLike, value: '^Symfony.Component.Messenger.Attribute.' }]
+    - name: Framework
+      collectors:
+        - type: bool
+          must: [{ type: classLike, value: '^(Symfony|Doctrine).' }]
+          must_not: [{ type: classLike, value: '^Symfony.Component.Messenger.Attribute.' }]
+  ruleset:
+    Domain: ~
+    Application: [Domain, MessengerAttribute]
+    Infrastructure: [Domain, Application, Framework, MessengerAttribute]
+    Ui: [Domain, Application, Framework, MessengerAttribute]

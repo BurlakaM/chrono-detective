@@ -1,0 +1,11 @@
+#!/bin/sh
+# Окрема база й користувач на кожен сервіс. Виконується лише при першому старті тому.
+set -e
+
+for service in world witness game; do
+    psql -v ON_ERROR_STOP=1 -v password="$SERVICE_DB_PASSWORD" --username postgres <<SQL
+CREATE ROLE $service LOGIN PASSWORD :'password';
+CREATE DATABASE $service OWNER $service;
+REVOKE CONNECT ON DATABASE $service FROM PUBLIC;
+SQL
+done

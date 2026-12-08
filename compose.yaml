@@ -1,0 +1,77 @@
+name: chrono
+
+x-php: &php
+  restart: unless-stopped
+  environment:
+    CELL_ID: ${CELL_ID:-cell-a}
+
+services:
+  world:
+    <<: *php
+    build: { context: ./services/world, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
+    volumes: ["./services/world:/app", "world_var:/app/var"]
+
+  witness:
+    <<: *php
+    build: { context: ./services/witness, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
+    volumes: ["./services/witness:/app", "witness_var:/app/var"]
+
+  game:
+    <<: *php
+    build: { context: ./services/game, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
+    volumes: ["./services/game:/app", "game_var:/app/var"]
+
+  traefik:
+    image: traefik:v3.8.1
+    restart: unless-stopped
+    command:
+      - --providers.file.filename=/etc/traefik/routes.yaml
+      - --entrypoints.web.address=:80
+    ports: ["127.0.0.1:${HTTP_PORT:-8080}:80"]
+    volumes: ["./infra/traefik/routes.yaml:/etc/traefik/routes.yaml:ro"]
+
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chrono_dev}
+      SERVICE_DB_PASSWORD: ${SERVICE_DB_PASSWORD:-chrono_dev}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infra/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      # Через TCP: під час ініціалізації сервер слухає лише unix-сокет.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-management-alpine
+    restart: unless-stopped
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-chrono}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-chrono_dev}
+    ports: ["127.0.0.1:${RABBITMQ_UI_PORT:-15672}:15672"]
+    volumes: ["rabbitmq_data:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  redis:
+    image: redis:8.12.1-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  world_var:
+  witness_var:
+  game_var:
+  postgres_data:
+  rabbitmq_data:

@@ -1,0 +1,12 @@
+# Назовні відкритий лише game. world і witness доступні тільки всередині мережі.
+http:
+  routers:
+    game:
+      rule: PathPrefix(`/`)
+      entryPoints: [web]
+      service: game
+  services:
+    game:
+      loadBalancer:
+        servers:
+          - url: http://game:8000
