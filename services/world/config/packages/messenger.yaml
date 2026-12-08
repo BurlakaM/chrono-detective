@@ -1,7 +1,40 @@
 messenger:
     default_bus: command.bus
+    failure_transport: failed
     buses:
         command.bus:
             middleware:
                 - App\Shared\Infrastructure\Messenger\TransactionMiddleware
         query.bus: ~
+        event.bus:
+            middleware:
+                - App\Shared\Infrastructure\Messenger\TransactionMiddleware
+
+    transports:
+        # Видавець теж оголошує чергу одержувача: інакше брокер відкине повідомлення,
+        # якщо одержувач ще жодного разу не стартував.
+        outgoing:
+            dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+            serializer: App\Shared\Infrastructure\Messaging\IntegrationSerializer
+            options:
+                confirm_timeout: 5
+                exchange: { name: world.events, type: fanout }
+                queues: { game.world-events: ~ }
+        incoming:
+            dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+            serializer: App\Shared\Infrastructure\Messaging\IntegrationSerializer
+            options:
+                confirm_timeout: 5
+                exchange: { name: game.events, type: fanout }
+                queues: { world.game-events: ~ }
+            retry_strategy:
+                max_retries: 3
+                delay: 1000
+                multiplier: 3
+        failed: 'doctrine://default?queue_name=failed'
+
+when@test:
+    messenger:
+        transports:
+            outgoing: 'in-memory://'
+            incoming: 'in-memory://'

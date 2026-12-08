@@ -1,0 +1,14 @@
+# Контексти не імпортують код один одного. Шари всередині контексту перевіряє deptrac.yaml.
+deptrac:
+  paths: [./src]
+  layers:
+    - name: Investigation
+      collectors: [{ type: directory, value: 'src/Investigation/.*' }]
+    - name: Player
+      collectors: [{ type: directory, value: 'src/Player/.*' }]
+    - name: Shared
+      collectors: [{ type: directory, value: 'src/Shared/.*' }]
+  ruleset:
+    Investigation: [Shared]
+    Player: [Shared]
+    Shared: ~

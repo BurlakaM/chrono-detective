@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Investigation\Domain;
+
+/** Дія суперечить правилам гри в поточному стані (HTTP 409). */
+final class RuleViolation extends \DomainException
+{
+    public static function notReady(): self
+    {
+        return new self('The case is still being prepared.');
+    }
+
+    public static function closed(): self
+    {
+        return new self('The case is already closed.');
+    }
+
+    public static function noInspectionsLeft(): self
+    {
+        return new self('No inspections left. It is time to accuse someone.');
+    }
+}

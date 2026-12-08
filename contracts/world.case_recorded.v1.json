@@ -1,0 +1,194 @@
+{
+    "scenarioId": "clockmaker",
+    "title": "Зупинений годинник",
+    "start": "08:00",
+    "end": "24:00",
+    "locations": [
+        {
+            "id": "square",
+            "name": "Ринкова площа"
+        },
+        {
+            "id": "workshop",
+            "name": "Майстерня годинникаря"
+        },
+        {
+            "id": "pharmacy",
+            "name": "Аптека"
+        },
+        {
+            "id": "tavern",
+            "name": "Таверна «Сова»"
+        },
+        {
+            "id": "library",
+            "name": "Бібліотека"
+        },
+        {
+            "id": "houses",
+            "name": "Житловий квартал"
+        }
+    ],
+    "people": [
+        {
+            "id": "matvii",
+            "name": "Матвій, годинникар"
+        },
+        {
+            "id": "olena",
+            "name": "Олена, аптекарка"
+        },
+        {
+            "id": "taras",
+            "name": "Тарас, шинкар"
+        },
+        {
+            "id": "ivanna",
+            "name": "Іванна, бібліотекарка"
+        },
+        {
+            "id": "petro",
+            "name": "Петро, листоноша"
+        }
+    ],
+    "crime": {
+        "victimId": "matvii",
+        "locationId": "workshop",
+        "time": "21:15",
+        "trace": "у замку дверей стирчить ключ із латунною биркою"
+    },
+    "observations": [
+        {
+            "time": "08:30",
+            "locationId": "pharmacy",
+            "personId": "olena",
+            "activity": "відчинила аптеку"
+        },
+        {
+            "time": "09:00",
+            "locationId": "workshop",
+            "personId": "matvii",
+            "activity": "завів вітринні годинники"
+        },
+        {
+            "time": "09:00",
+            "locationId": "square",
+            "personId": "petro",
+            "activity": "розносив листи"
+        },
+        {
+            "time": "09:30",
+            "locationId": "library",
+            "personId": "ivanna",
+            "activity": "розбирала архів міської ради"
+        },
+        {
+            "time": "10:00",
+            "locationId": "square",
+            "personId": "taras",
+            "activity": "торгувався за бочку сидру"
+        },
+        {
+            "time": "12:00",
+            "locationId": "tavern",
+            "personId": "taras",
+            "activity": "рахував боргові розписки"
+        },
+        {
+            "time": "12:00",
+            "locationId": "pharmacy",
+            "personId": "petro",
+            "activity": "віддав посилку"
+        },
+        {
+            "time": "13:00",
+            "locationId": "tavern",
+            "personId": "matvii",
+            "activity": "посперечався з кимось про борг"
+        },
+        {
+            "time": "13:00",
+            "locationId": "square",
+            "personId": "olena",
+            "activity": "купила хліб"
+        },
+        {
+            "time": "14:00",
+            "locationId": "workshop",
+            "personId": "matvii",
+            "activity": "лагодив баштовий механізм"
+        },
+        {
+            "time": "15:00",
+            "locationId": "library",
+            "personId": "ivanna",
+            "activity": "щось тихо обговорювала біля вікна"
+        },
+        {
+            "time": "16:00",
+            "locationId": "square",
+            "personId": "petro",
+            "activity": "загубив конверт без адреси"
+        },
+        {
+            "time": "17:00",
+            "locationId": "library",
+            "personId": "ivanna",
+            "activity": "винесла з архіву ключ із латунною биркою"
+        },
+        {
+            "time": "18:00",
+            "locationId": "library",
+            "personId": "olena",
+            "activity": "про щось напружено думала"
+        },
+        {
+            "time": "19:00",
+            "locationId": "library",
+            "personId": "matvii",
+            "activity": "сказав, що ввечері чекає на гостя"
+        },
+        {
+            "time": "19:30",
+            "locationId": "library",
+            "personId": "ivanna",
+            "activity": "гасила зайві лампи"
+        },
+        {
+            "time": "20:00",
+            "locationId": "library",
+            "personId": "olena",
+            "activity": "замовила чай"
+        },
+        {
+            "time": "20:30",
+            "locationId": "square",
+            "personId": "taras",
+            "activity": "вийшов подихати"
+        },
+        {
+            "time": "21:00",
+            "locationId": "tavern",
+            "personId": "petro",
+            "activity": "розповідав чутки"
+        },
+        {
+            "time": "22:00",
+            "locationId": "tavern",
+            "personId": "ivanna",
+            "activity": "поспішала під дощем"
+        },
+        {
+            "time": "23:00",
+            "locationId": "houses",
+            "personId": "olena",
+            "activity": null
+        },
+        {
+            "time": "23:00",
+            "locationId": "tavern",
+            "personId": "taras",
+            "activity": "зачинив таверну"
+        }
+    ]
+}

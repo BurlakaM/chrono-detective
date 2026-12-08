@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('setup', 'up', 'down', 'ci', 'fix', 'logs', 'ps')]
+    [ValidateSet('setup', 'up', 'down', 'ci', 'smoke', 'fix', 'logs', 'ps')]
     [string]$Command = 'up'
 )
 
@@ -16,9 +16,14 @@ switch ($Command) {
         foreach ($s in $services) { Invoke-Compose run --rm --no-deps $s composer install }
     }
     'up' {
-        Invoke-Compose up -d --build --wait
-        Invoke-Compose exec -T world php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+        Invoke-Compose up -d --build --wait world game witness traefik postgres rabbitmq redis
+        foreach ($s in 'world', 'game') {
+            Invoke-Compose exec -T $s php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+        }
+        # Workers start after migrations; recreate them so they load fresh code.
+        Invoke-Compose up -d --force-recreate world-relay world-consumer game-relay game-consumer
     }
+    'smoke' { & "$PSScriptRoot/infra/smoke.ps1"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
     'down' { Invoke-Compose down }
     'ci' {
         foreach ($s in $services) {

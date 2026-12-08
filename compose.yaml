@@ -1,30 +1,67 @@
 name: chrono
 
-x-php: &php
+x-world: &world
+  image: chrono-world
   restart: unless-stopped
+  volumes: ["./services/world:/app", "world_var:/app/var", "./contracts:/contracts:ro"]
   environment:
     CELL_ID: ${CELL_ID:-cell-a}
+    DATABASE_URL: postgresql://world:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/world?serverVersion=18&charset=utf8
+    MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
+
+x-game: &game
+  image: chrono-game
+  restart: unless-stopped
+  volumes: ["./services/game:/app", "game_var:/app/var", "./contracts:/contracts:ro"]
+  environment:
+    CELL_ID: ${CELL_ID:-cell-a}
+    DATABASE_URL: postgresql://game:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/game?serverVersion=18&charset=utf8
+    MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
+    WORLD_URL: http://world:8000
+
+# Воркери: той самий образ і код, інша команда, без HTTP-перевірки.
+x-worker: &worker
+  pull_policy: never
+  healthcheck: { disable: true }
+  depends_on:
+    postgres: { condition: service_healthy }
+    rabbitmq: { condition: service_healthy }
 
 services:
   world:
-    <<: *php
+    <<: *world
     build: { context: ./services/world, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
-    volumes: ["./services/world:/app", "world_var:/app/var"]
-    environment:
-      CELL_ID: ${CELL_ID:-cell-a}
-      DATABASE_URL: postgresql://world:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/world?serverVersion=18&charset=utf8
     depends_on:
       postgres: { condition: service_healthy }
 
-  witness:
-    <<: *php
-    build: { context: ./services/witness, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
-    volumes: ["./services/witness:/app", "witness_var:/app/var"]
+  world-relay:
+    <<: [*worker, *world]
+    command: ["php", "bin/console", "chrono:outbox:relay"]
+
+  world-consumer:
+    <<: [*worker, *world]
+    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
 
   game:
-    <<: *php
+    <<: *game
     build: { context: ./services/game, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
-    volumes: ["./services/game:/app", "game_var:/app/var"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  game-relay:
+    <<: [*worker, *game]
+    command: ["php", "bin/console", "chrono:outbox:relay"]
+
+  game-consumer:
+    <<: [*worker, *game]
+    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
+
+  witness:
+    restart: unless-stopped
+    build: { context: ./services/witness, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
+    volumes: ["./services/witness:/app", "witness_var:/app/var"]
+    environment:
+      CELL_ID: ${CELL_ID:-cell-a}
 
   traefik:
     image: traefik:v3.8.1

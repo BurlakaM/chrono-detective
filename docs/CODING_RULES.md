@@ -109,3 +109,4 @@ src/<Context>/
 - Conventional Commits: `feat(world): add timeline fork`.
 - Перед комітом `.\dev.ps1 ci`.
 - Архітектурні рішення фіксуємо в `docs/adr/`.
+- Коміти без рядка `Co-Authored-By`.

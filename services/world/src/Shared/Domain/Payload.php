@@ -26,6 +26,18 @@ final readonly class Payload
         return \is_int($value) ? $value : throw InvalidPayload::expected($key, 'integer');
     }
 
+    /** @return array<mixed> */
+    public function raw(string $key): array
+    {
+        return $this->array($key);
+    }
+
+    /** @return array<string, string> порожній масив, якщо поля немає */
+    public function optionalStringMap(string $key): array
+    {
+        return isset($this->data[$key]) ? $this->stringMap($key) : [];
+    }
+
     public function object(string $key): self
     {
         return new self($this->array($key));
