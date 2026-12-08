@@ -1,0 +1,74 @@
+# Справа годинникаря. Час лягає на сітку 15 хвилин.
+# У момент злочину ніхто за розкладом не може опинитися на місці злочину.
+id: clockmaker
+title: "Зупинений годинник"
+start: "08:00"
+end: "24:00"
+tickMinutes: 15
+
+locations:
+    - { id: square, name: "Ринкова площа" }
+    - { id: workshop, name: "Майстерня годинникаря" }
+    - { id: pharmacy, name: "Аптека" }
+    - { id: tavern, name: "Таверна «Сова»" }
+    - { id: library, name: "Бібліотека" }
+    - { id: houses, name: "Житловий квартал" }
+
+people:
+    - id: matvii
+      name: "Матвій, годинникар"
+      home: houses
+      routine:
+          - { at: "09:00", places: [workshop], activities: ["відчинив майстерню", "завів вітринні годинники"] }
+          - { at: "13:00", places: [square, tavern], activities: ["пообідав", "посперечався з кимось про борг"] }
+          - { at: "14:00", places: [workshop], activities: ["лагодив баштовий механізм"] }
+          - { at: "19:00", places: [tavern, library], activities: ["сказав, що ввечері чекає на гостя"] }
+
+    - id: olena
+      name: "Олена, аптекарка"
+      home: houses
+      routine:
+          - { at: "08:30", places: [pharmacy], activities: ["відчинила аптеку"] }
+          - { at: "13:00", places: [square, pharmacy], activities: ["купила хліб", "переписувала рецепти"] }
+          - { at: "18:00", places: [square, library], activities: ["про щось напружено думала"] }
+          - { at: "20:00", places: [library, tavern], activities: ["читала стару газету", "замовила чай"] }
+          - { at: "23:00", places: [houses], activities: [] }
+
+    - id: taras
+      name: "Тарас, шинкар"
+      home: tavern
+      routine:
+          - { at: "10:00", places: [square], activities: ["торгувався за бочку сидру"] }
+          - { at: "12:00", places: [tavern], activities: ["протирав келихи", "рахував боргові розписки"] }
+          - { at: "20:30", places: [tavern, square], activities: ["вийшов подихати", "наливав гостям"] }
+          - { at: "23:00", places: [tavern], activities: ["зачинив таверну"] }
+
+    - id: ivanna
+      name: "Іванна, бібліотекарка"
+      home: houses
+      routine:
+          - { at: "09:30", places: [library], activities: ["розбирала архів міської ради"] }
+          - { at: "15:00", places: [pharmacy, library], activities: ["щось тихо обговорювала біля вікна", "шукала креслення баштового годинника"] }
+          - { at: "19:30", places: [library], activities: ["гасила зайві лампи"] }
+          - { at: "22:00", places: [houses, tavern], activities: ["поспішала під дощем"] }
+
+    - id: petro
+      name: "Петро, листоноша"
+      home: houses
+      routine:
+          - { at: "09:00", places: [square], activities: ["розносив листи"] }
+          - { at: "12:00", places: [pharmacy, library], activities: ["віддав посилку"] }
+          - { at: "16:00", places: [square, houses], activities: ["загубив конверт без адреси"] }
+          - { at: "21:00", places: [tavern, houses], activities: ["розповідав чутки"] }
+
+crime:
+    victim: matvii
+    location: workshop
+    at: "21:15"
+    suspects: [olena, taras, ivanna]
+    preparation:
+        at: "17:00"
+        activities:
+            olena: "відважила зайву порцію порошку і не записала її в журнал"
+            taras: "сховав боргову розписку у внутрішню кишеню"
+            ivanna: "винесла з архіву ключ із латунною биркою"

@@ -24,6 +24,12 @@
 | RabbitMQ UI | http://127.0.0.1:15672 (chrono / chrono_dev) |
 | PostgreSQL | 127.0.0.1:5432 |
 
+Прожити одну добу справи й побачити всю правду (зі спойлерами):
+
+```powershell
+docker compose exec world php bin/console chrono:case:simulate clockmaker --seed=42
+```
+
 Якщо PowerShell блокує скрипт: `powershell -ExecutionPolicy Bypass -File .\dev.ps1 up`.
 
 Документація: [план](docs/PLAN.md), [правила коду](docs/CODING_RULES.md).

@@ -6,3 +6,4 @@ var/
 tests/
 .phpunit.cache/
 .php-cs-fixer.cache
+.deptrac.cache

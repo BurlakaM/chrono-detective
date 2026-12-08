@@ -1,0 +1,10 @@
+# Лише DBAL: агрегати зберігаються в event store, ORM не використовуємо.
+doctrine:
+    dbal:
+        url: '%env(resolve:DATABASE_URL)%'
+        profiling_collect_backtrace: '%kernel.debug%'
+
+when@test:
+    doctrine:
+        dbal:
+            dbname_suffix: '_test'

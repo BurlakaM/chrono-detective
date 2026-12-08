@@ -7,11 +7,16 @@
         "php": ">=8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
         "symfony/console": "8.2.*",
         "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.2.*",
+        "symfony/messenger": "8.2.*",
         "symfony/runtime": "8.2.*",
+        "symfony/uid": "8.2.*",
         "symfony/yaml": "8.2.*"
     },
     "require-dev": {
@@ -74,7 +79,10 @@
             "phpstan analyse --memory-limit=512M"
         ],
         "arch": "deptrac analyse --no-progress",
-        "test": "phpunit",
+        "test": [
+            "@php bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration",
+            "phpunit"
+        ],
         "ci": [
             "@composer validate --strict",
             "@cs",

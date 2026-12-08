@@ -10,6 +10,11 @@ services:
     <<: *php
     build: { context: ./services/world, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     volumes: ["./services/world:/app", "world_var:/app/var"]
+    environment:
+      CELL_ID: ${CELL_ID:-cell-a}
+      DATABASE_URL: postgresql://world:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/world?serverVersion=18&charset=utf8
+    depends_on:
+      postgres: { condition: service_healthy }
 
   witness:
     <<: *php
