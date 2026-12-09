@@ -1,0 +1,91 @@
+import type { CaseView, Evidence, Subscription, Testimony } from './types'
+
+/** Помилка API у форматі application/problem+json. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+type Fetch = typeof fetch
+
+const STATUS_MESSAGES: Record<number, string> = {
+  401: 'Потрібно увійти знову.',
+  404: 'Такої справи чи людини немає.',
+  409: 'Зараз так не можна: справа ще готується або вже закрита.',
+  422: 'Некоректний запит.',
+  503: 'Сервіс тимчасово недоступний, спробуйте ще раз.',
+}
+
+async function toError(response: Response): Promise<ApiError> {
+  let detail: string | null = null
+  try {
+    const body: unknown = await response.json()
+    if (typeof body === 'object' && body !== null && 'detail' in body && typeof body.detail === 'string') {
+      detail = body.detail
+    }
+  } catch {
+    // тіло не JSON: покажемо типове повідомлення
+  }
+  return new ApiError(detail ?? STATUS_MESSAGES[response.status] ?? `Помилка ${response.status}`, response.status)
+}
+
+export class GameApi {
+  constructor(
+    private readonly token: () => string | null,
+    private readonly doFetch: Fetch = (...args) => fetch(...args),
+  ) {}
+
+  async registerPlayer(): Promise<string> {
+    const body = await this.send<{ token: string }>('POST', '/api/v1/players')
+    return body.token
+  }
+
+  requestCase(): Promise<CaseView> {
+    return this.send('POST', '/api/v1/cases')
+  }
+
+  getCase(id: string): Promise<CaseView> {
+    return this.send('GET', `/api/v1/cases/${id}`)
+  }
+
+  getEvidence(id: string): Promise<Evidence> {
+    return this.send('GET', `/api/v1/cases/${id}/evidence`)
+  }
+
+  inspect(id: string, locationId: string, hour: string): Promise<Evidence> {
+    return this.send('POST', `/api/v1/cases/${id}/inspections`, { locationId, hour })
+  }
+
+  ask(id: string, personId: string, question: string): Promise<Testimony> {
+    return this.send('POST', `/api/v1/cases/${id}/witnesses/${personId}/questions`, { question })
+  }
+
+  accuse(id: string, personId: string): Promise<CaseView> {
+    return this.send('POST', `/api/v1/cases/${id}/accusation`, { personId })
+  }
+
+  subscription(id: string): Promise<Subscription> {
+    return this.send('POST', `/api/v1/cases/${id}/subscription`)
+  }
+
+  private async send<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    const token = this.token()
+    if (token !== null) headers.Authorization = `Bearer ${token}`
+    if (body !== undefined) headers['Content-Type'] = 'application/json'
+
+    let response: Response
+    try {
+      response = await this.doFetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
+    } catch {
+      throw new ApiError('Немає зв’язку з сервером.', 0)
+    }
+    if (!response.ok) throw await toError(response)
+    return (await response.json()) as T
+  }
+}

@@ -2423,7 +2423,7 @@
                         "$ref": "#/$defs/nodes/cache"
                     },
                     "web_link": {
-                        "$ref": "#/$defs/types/variable"
+                        "$ref": "#/$defs/nodes/web_link"
                     },
                     "lock": {
                         "$ref": "#/$defs/types/variable"
@@ -8149,6 +8149,29 @@
                     "property_metadata_existence_check": false,
                     "auto_mapping": []
                 }
+            },
+            "web_link": {
+                "anyOf": [
+                    {
+                        "$ref": "#/$defs/types/object_null",
+                        "properties": {
+                            "enabled": {
+                                "$ref": "#/$defs/types/boolean",
+                                "default": true
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    {
+                        "type": [
+                            "boolean"
+                        ]
+                    }
+                ],
+                "default": {
+                    "enabled": true
+                },
+                "description": "Web links configuration"
             }
         }
     },
@@ -8195,6 +8218,9 @@
         },
         "validation": {
             "$ref": "#/$defs/nodes/validation"
+        },
+        "web_link": {
+            "$ref": "#/$defs/nodes/web_link"
         }
     },
     "patternProperties": {
@@ -8242,6 +8268,9 @@
                 },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
+                },
+                "web_link": {
+                    "$ref": "#/$defs/nodes/web_link"
                 }
             }
         }

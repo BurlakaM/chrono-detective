@@ -12,13 +12,22 @@ x-world: &world
 x-game: &game
   image: chrono-game
   restart: unless-stopped
-  volumes: ["./services/game:/app", "game_var:/app/var", "./contracts:/contracts:ro"]
+  volumes: ["./services/game:/app", "game_var:/app/var", "./contracts:/contracts:ro", "./infra/docker/game/Caddyfile:/etc/frankenphp/Caddyfile:ro"]
   environment:
     CELL_ID: ${CELL_ID:-cell-a}
     DATABASE_URL: postgresql://game:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/game?serverVersion=18&charset=utf8
     MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
     WORLD_URL: http://world:8000
     WITNESS_URL: http://witness:8000
+    MERCURE_JWT_SECRET: ${MERCURE_JWT_SECRET:-dev-only-mercure-secret-at-least-32-bytes-long}
+    MERCURE_PUBLISHER_JWT_KEY: ${MERCURE_JWT_SECRET:-dev-only-mercure-secret-at-least-32-bytes-long}
+    MERCURE_URL: http://game:8000/.well-known/mercure
+    MERCURE_ISSUER: chrono-game
+    MERCURE_RESOURCE_IDENTIFIER: https://chrono.local/mercure
+    MERCURE_TRUSTED_ISSUERS: chrono-game
+    MERCURE_PUBLISHER_JWT_ALG: HS256
+    MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_JWT_SECRET:-dev-only-mercure-secret-at-least-32-bytes-long}
+    MERCURE_SUBSCRIBER_JWT_ALG: HS256
 
 x-witness: &witness
   image: chrono-witness
@@ -78,6 +87,18 @@ services:
     <<: [*worker, *witness]
     command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
 
+  web:
+    image: node:22.12-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npm run dev"
+    volumes: ["./web:/app", "web_node_modules:/app/node_modules"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5173/"]
+      interval: 5s
+      retries: 40
+      start_period: 90s
+
   traefik:
     image: traefik:v3.8.1
     restart: unless-stopped
@@ -129,6 +150,7 @@ services:
 volumes:
   world_var:
   witness_var:
+  web_node_modules:
   game_var:
   postgres_data:
   rabbitmq_data:

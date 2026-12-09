@@ -88,8 +88,8 @@ final class LlmWitnessVoiceTest extends TestCase
     private function witness(): WitnessFile
     {
         return new WitnessFile('olena', 'Олена, аптекарка', 'Ввічлива.', [
-            new Fact('olena-1', '19:00', 'library', 'У місці «Бібліотека» ти бачила: Тараса.'),
-            new Fact('olena-2', '21:00', 'pharmacy', 'Ти була в аптеці.'),
+            new Fact('olena-1', '19:00', 'library', 'У місці «Бібліотека» ти бачила: Тараса.', 'бачила: Тараса'),
+            new Fact('olena-2', '21:00', 'pharmacy', 'Ти була в аптеці.', 'була тут'),
         ]);
     }
 }

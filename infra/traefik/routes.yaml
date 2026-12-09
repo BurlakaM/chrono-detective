@@ -1,12 +1,22 @@
-# Назовні відкритий лише game. world і witness доступні тільки всередині мережі.
+# Назовні відкриті лише game (API і хаб Mercure) та web. world і witness доступні тільки всередині мережі.
 http:
   routers:
     game:
-      rule: PathPrefix(`/`)
+      rule: PathPrefix(`/api`) || PathPrefix(`/.well-known/mercure`) || Path(`/health`)
       entryPoints: [web]
       service: game
+      priority: 20
+    web:
+      rule: PathPrefix(`/`)
+      entryPoints: [web]
+      service: web
+      priority: 1
   services:
     game:
       loadBalancer:
         servers:
           - url: http://game:8000
+    web:
+      loadBalancer:
+        servers:
+          - url: http://web:5173

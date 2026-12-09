@@ -24,3 +24,11 @@ jobs:
           sudo chown -R 1000:1000 services/${{ matrix.service }}
           docker compose run --rm --build -v "$PWD/infra:/infra:ro" ${{ matrix.service }} \
             sh -c 'composer install --no-interaction --no-progress && composer ci && sh /infra/check-arch-probe.sh'
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Checks
+        run: docker compose run --rm --no-deps web sh -c 'npm ci --no-audit --no-fund && npm run ci'

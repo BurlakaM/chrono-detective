@@ -6,7 +6,7 @@ namespace App\Interrogation\Domain;
 
 use App\Shared\Domain\Payload;
 
-/** Один факт, який персонаж пам'ятає. Текст уже зібраний зі знань світу. */
+/** Один факт, який персонаж пам'ятає. Текст для промпту й короткий виклад для гравця зібрані зі знань світу. */
 final readonly class Fact
 {
     public function __construct(
@@ -14,17 +14,20 @@ final readonly class Fact
         public string $time,
         public string $locationId,
         public string $text,
+        public string $summary,
     ) {
     }
 
     public static function fromPayload(Payload $payload): self
     {
-        return new self($payload->string('id'), $payload->string('time'), $payload->string('locationId'), $payload->string('text'));
+        $text = $payload->string('text');
+
+        return new self($payload->string('id'), $payload->string('time'), $payload->string('locationId'), $text, $payload->optionalString('summary') ?? $text);
     }
 
     /** @return array<string, string> */
     public function toPayload(): array
     {
-        return ['id' => $this->id, 'time' => $this->time, 'locationId' => $this->locationId, 'text' => $this->text];
+        return ['id' => $this->id, 'time' => $this->time, 'locationId' => $this->locationId, 'text' => $this->text, 'summary' => $this->summary];
     }
 }

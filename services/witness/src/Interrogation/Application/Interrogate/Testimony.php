@@ -9,7 +9,7 @@ use App\Interrogation\Domain\Mood;
 /** Що побачить той, хто питав. */
 final readonly class Testimony
 {
-    /** @param list<array{id: string, time: string, locationId: string, text: string}> $revealedFacts */
+    /** @param list<array{id: string, time: string, locationId: string, text: string, summary: string}> $revealedFacts */
     public function __construct(
         public string $personId,
         public string $reply,

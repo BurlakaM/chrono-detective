@@ -41,7 +41,7 @@ final readonly class HttpWitnessInterrogator implements WitnessInterrogator
             $answer = new Payload($data);
             $facts = [];
             foreach ($answer->objects('revealedFacts') as $fact) {
-                $facts[] = ['id' => $fact->string('id'), 'time' => $fact->string('time'), 'locationId' => $fact->string('locationId'), 'text' => $fact->string('text')];
+                $facts[] = ['id' => $fact->string('id'), 'time' => $fact->string('time'), 'locationId' => $fact->string('locationId'), 'text' => $fact->string('text'), 'summary' => $fact->string('summary')];
             }
             $degraded = $data['degraded'] ?? null;
 

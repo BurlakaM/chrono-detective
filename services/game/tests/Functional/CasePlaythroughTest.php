@@ -6,6 +6,7 @@ namespace App\Tests\Functional;
 
 use App\Investigation\Application\Messaging\RebuildCaseFiles;
 use App\Shared\Application\Messaging\IntegrationMessage;
+use App\Tests\Support\FakeCaseUpdates;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -47,6 +48,11 @@ final class CasePlaythroughTest extends WebTestCase
         $this->deliverRecord($case['id']);
         self::assertSame($observations, $this->scalar('SELECT count(*) FROM case_observations'));
         self::assertGreaterThan(0, $observations);
+
+        $subscription = $this->call('POST', $url.'/subscription', $token);
+        self::assertResponseIsSuccessful();
+        self::assertSame('/cases/'.$case['id'], $subscription['topic']);
+        self::assertContains($case['id'], FakeCaseUpdates::$opened);
 
         $open = $this->call('GET', $url, $token);
         self::assertSame('open', $open['status']);
@@ -98,6 +104,16 @@ final class CasePlaythroughTest extends WebTestCase
         self::assertIsString($case['id']);
 
         $this->call('GET', '/api/v1/cases/'.$case['id'], $this->register());
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function test_nobody_can_subscribe_to_another_players_case(): void
+    {
+        $case = $this->call('POST', '/api/v1/cases', $this->register());
+        self::assertIsString($case['id']);
+
+        $this->call('POST', '/api/v1/cases/'.$case['id'].'/subscription', $this->register());
 
         self::assertResponseStatusCodeSame(404);
     }

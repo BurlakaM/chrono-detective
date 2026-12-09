@@ -20,7 +20,8 @@
 
 | Що | Адреса |
 |---|---|
-| game (через Traefik) | http://127.0.0.1:8080/health |
+| гра в браузері | http://127.0.0.1:8080 |
+| API (через Traefik) | http://127.0.0.1:8080/health |
 | RabbitMQ UI | http://127.0.0.1:15672 (chrono / chrono_dev) |
 | PostgreSQL | 127.0.0.1:5432 |
 
@@ -42,12 +43,25 @@
 | `POST /api/v1/cases/{id}/inspections` | `{"locationId":"library","hour":"17:00"}` |
 | `GET /api/v1/cases/{id}/evidence` | усе, що вже оглянуто |
 | `POST /api/v1/cases/{id}/witnesses/{personId}/questions` | допит: `{"question":"Де ти був о 21:15?"}`, у відповіді `reply`, `mood`, `revealedFacts` |
+| `POST /api/v1/cases/{id}/subscription` | токен і тема Mercure для оновлень справи |
 | `POST /api/v1/cases/{id}/accusation` | `{"personId":"ivanna"}`, одна спроба |
 
 Недоставлені повідомлення:
 
 ```powershell
 docker compose exec game php bin/console messenger:failed:show
+```
+
+## Фронтенд
+
+Після `.\dev.ps1 up` відкрийте http://127.0.0.1:8080: карта, повзунок часу, допит і дошка доказів.
+Traefik віддає `/api` і Mercure з `game`, решту з Vite (`web/`, Vue 3 + TypeScript). Стан гри лежить у `localStorage`,
+тож сторінку можна перезавантажити посеред справи.
+
+Перевірки фронтенду (типи, vitest, збірка) входять у `.\dev.ps1 ci`. Окремо:
+
+```powershell
+docker compose run --rm --no-deps web sh -c "npm ci && npm run ci"
 ```
 
 ## Свідки й LLM

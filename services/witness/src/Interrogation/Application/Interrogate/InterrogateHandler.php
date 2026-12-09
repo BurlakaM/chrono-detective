@@ -32,7 +32,7 @@ final readonly class InterrogateHandler
         foreach ($statement->revealedFactIds as $id) {
             $fact = $witness->fact($id);
             if ($fact !== null) {
-                $revealed[] = ['id' => $fact->id, 'time' => $fact->time, 'locationId' => $fact->locationId, 'text' => $fact->text];
+                $revealed[] = ['id' => $fact->id, 'time' => $fact->time, 'locationId' => $fact->locationId, 'text' => $fact->text, 'summary' => $fact->summary];
             }
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Investigation\Application\Messaging;
 
 use App\Investigation\Domain\CaseFiles;
+use App\Investigation\Domain\CaseUpdates;
 use App\Investigation\Domain\InvestigationRepository;
 use App\Shared\Application\Messaging\Inbox;
 use App\Shared\Application\Messaging\IntegrationMessage;
@@ -19,6 +20,7 @@ final readonly class CaseRecordedHandler
         private Inbox $inbox,
         private CaseFiles $caseFiles,
         private InvestigationRepository $investigations,
+        private CaseUpdates $updates,
     ) {
     }
 
@@ -36,5 +38,6 @@ final readonly class CaseRecordedHandler
 
         $this->caseFiles->store($message->caseId, $message->payload);
         $this->investigations->markCaseFileArrived($message->caseId);
+        $this->updates->opened($message->caseId);
     }
 }

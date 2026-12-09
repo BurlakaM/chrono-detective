@@ -16,7 +16,7 @@ switch ($Command) {
         foreach ($s in $services) { Invoke-Compose run --rm --no-deps $s composer install }
     }
     'up' {
-        Invoke-Compose up -d --build --wait world game witness traefik postgres rabbitmq redis
+        Invoke-Compose up -d --build --wait world game witness web traefik postgres rabbitmq redis
         foreach ($s in 'world', 'witness', 'game') {
             Invoke-Compose exec -T $s php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
         }
@@ -30,6 +30,8 @@ switch ($Command) {
             Invoke-Compose run --rm $s composer ci
             Invoke-Compose run --rm --no-deps -v "$PSScriptRoot/infra:/infra:ro" $s sh /infra/check-arch-probe.sh
         }
+        # Фронтенд: типи, тести, збірка. node_modules лежать у томі, а не на диску Windows.
+        Invoke-Compose run --rm --no-deps web sh -c 'npm ci --no-audit --no-fund && npm run ci'
     }
     'fix' { foreach ($s in $services) { Invoke-Compose run --rm --no-deps $s composer cs:fix } }
     'logs' { Invoke-Compose logs -f --tail=100 }

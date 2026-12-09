@@ -54,6 +54,7 @@ final class InterrogationTest extends WebTestCase
         self::assertSame(1, $this->scalar('SELECT count(*) FROM statements'));
         foreach ($testimony->revealedFacts as $fact) {
             self::assertContains($fact['id'], $witness['factIds']);
+            self::assertNotSame('', $fact['summary']);
         }
     }
 

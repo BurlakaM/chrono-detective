@@ -57,7 +57,11 @@ final readonly class WitnessKnowledgeHandler
                         ? \sprintf('Ти був(ла) у місці «%s».', $place)
                         : \sprintf('Ти був(ла) у місці «%s» і там: %s.', $place, $activity))
                     : \sprintf('У місці «%s» ти бачив(ла): %s.', $place, $people[$fact->string('subjectId')] ?? $fact->string('subjectId'));
-                $facts[] = new Fact($fact->string('id'), $fact->string('time'), $locationId, $text);
+                $subject = $people[$fact->optionalString('subjectId') ?? ''] ?? $fact->optionalString('subjectId') ?? '';
+                $summary = $fact->string('kind') === 'self'
+                    ? ($activity ?? 'був(ла) тут')
+                    : \sprintf('бачив(ла): %s', $subject);
+                $facts[] = new Fact($fact->string('id'), $fact->string('time'), $locationId, $text, $summary);
             }
             $this->files->store($message->caseId, new WitnessFile($personId, $people[$personId] ?? $personId, $personas[$personId] ?? '', $facts));
         }

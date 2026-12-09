@@ -9,9 +9,19 @@ services:
             - '../src/*/Domain/'
             - '../src/Shared/Infrastructure/Persistence/Migrations/'
 
+    # Mercure без бандла: його конфіг-дерево робить reference.php недетермінованим і ламає кеш у debug.
+    Symfony\Component\Mercure\Hub:
+        arguments:
+            $url: '%env(MERCURE_URL)%'
+            $jwtProvider: '@App\Investigation\Infrastructure\MercurePublisherToken'
+
+    Symfony\Component\Mercure\HubInterface: '@Symfony\Component\Mercure\Hub'
+
 when@test:
     services:
         App\Tests\Support\FakeTruthOracle: ~
         App\Investigation\Domain\TruthOracle: '@App\Tests\Support\FakeTruthOracle'
         App\Tests\Support\FakeWitnessInterrogator: ~
         App\Investigation\Domain\WitnessInterrogator: '@App\Tests\Support\FakeWitnessInterrogator'
+        App\Tests\Support\FakeCaseUpdates: ~
+        App\Investigation\Domain\CaseUpdates: '@App\Tests\Support\FakeCaseUpdates'

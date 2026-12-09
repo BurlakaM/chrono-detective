@@ -1,0 +1,243 @@
+import { computed, reactive, ref } from 'vue'
+import { ApiError, type GameApi } from '../api/client'
+import type { CaseView, Evidence, RevealedFact, Subscription } from '../api/types'
+import { hoursBetween } from '../lib/time'
+
+export interface ChatMessage {
+  from: 'player' | 'witness'
+  text: string
+  mood?: string
+  degraded?: boolean
+}
+
+export interface PinnedFact extends RevealedFact {
+  personId: string
+}
+
+interface Persisted {
+  token: string | null
+  caseId: string | null
+  chats: Record<string, ChatMessage[]>
+  pinned: PinnedFact[]
+}
+
+export interface GameDeps {
+  /** Створює клієнт; токен береться зі стану гри. */
+  makeApi: (token: () => string | null) => GameApi
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+  listen: (subscription: Subscription, onData: (data: string) => void) => () => void
+  /** Інтервал запасного опитування, поки справа готується. */
+  pollMs?: number
+}
+
+const KEY = 'chrono.state.v1'
+const EMPTY: Persisted = { token: null, caseId: null, chats: {}, pinned: [] }
+
+function load(storage: GameDeps['storage']): Persisted {
+  try {
+    const raw = storage.getItem(KEY)
+    return raw === null ? { ...EMPTY } : { ...EMPTY, ...(JSON.parse(raw) as Partial<Persisted>) }
+  } catch {
+    return { ...EMPTY }
+  }
+}
+
+export function createGame(deps: GameDeps) {
+  const saved = load(deps.storage)
+  const token = ref<string | null>(saved.token)
+  const api = deps.makeApi(() => token.value)
+  const caseId = ref<string | null>(saved.caseId)
+  const view = ref<CaseView | null>(null)
+  const evidence = ref<Evidence>({ inspections: [], observations: [] })
+  const chats = reactive<Record<string, ChatMessage[]>>(saved.chats)
+  const pinned = ref<PinnedFact[]>(saved.pinned)
+  const selectedLocation = ref<string | null>(null)
+  const selectedHour = ref<string | null>(null)
+  const witnessId = ref<string | null>(null)
+  const busy = ref(false)
+  const thinking = ref(false)
+  const error = ref<string | null>(null)
+
+  let stopListening: (() => void) | null = null
+  let poller: ReturnType<typeof setInterval> | null = null
+
+  const caseFile = computed(() => view.value?.caseFile ?? null)
+  const hours = computed(() => (caseFile.value ? hoursBetween(caseFile.value.start, caseFile.value.end) : []))
+  const isOpen = computed(() => view.value?.status === 'open')
+  const isClosed = computed(() => view.value?.status === 'solved' || view.value?.status === 'failed')
+
+  function persist(): void {
+    const data: Persisted = { token: token.value, caseId: caseId.value, chats: { ...chats }, pinned: pinned.value }
+    deps.storage.setItem(KEY, JSON.stringify(data))
+  }
+
+  function fail(e: unknown): void {
+    error.value = e instanceof ApiError ? e.message : 'Щось пішло не так.'
+    if (e instanceof ApiError && e.status === 401) {
+      token.value = null
+      persist()
+    }
+  }
+
+  async function guarded<T>(action: () => Promise<T>): Promise<T | undefined> {
+    error.value = null
+    busy.value = true
+    try {
+      return await action()
+    } catch (e) {
+      fail(e)
+      return undefined
+    } finally {
+      busy.value = false
+    }
+  }
+
+  function stopWaiting(): void {
+    stopListening?.()
+    stopListening = null
+    if (poller !== null) clearInterval(poller)
+    poller = null
+  }
+
+  async function refresh(): Promise<void> {
+    if (caseId.value === null) return
+    try {
+      view.value = await api.getCase(caseId.value)
+      if (view.value.status !== 'preparing') {
+        stopWaiting()
+        if (selectedHour.value === null) selectedHour.value = hours.value[0] ?? null
+        evidence.value = await api.getEvidence(caseId.value)
+      }
+    } catch (e) {
+      fail(e)
+    }
+  }
+
+  /** Чекає, поки світ відповість: Mercure, а для надійності ще й опитування. */
+  async function waitUntilOpen(): Promise<void> {
+    const id = caseId.value
+    if (id === null || view.value?.status !== 'preparing') return
+    poller = setInterval(() => void refresh(), deps.pollMs ?? 2000)
+    try {
+      const subscription = await api.subscription(id)
+      stopListening = deps.listen(subscription, () => void refresh())
+    } catch {
+      // без Mercure вистачить опитування
+    }
+  }
+
+  async function ensurePlayer(): Promise<void> {
+    if (token.value === null) {
+      token.value = await api.registerPlayer()
+      persist()
+    }
+  }
+
+  async function start(): Promise<void> {
+    await guarded(async () => {
+      await ensurePlayer()
+      stopWaiting()
+      chats_reset()
+      view.value = await api.requestCase()
+      caseId.value = view.value.id
+      evidence.value = { inspections: [], observations: [] }
+      selectedLocation.value = null
+      selectedHour.value = null
+      witnessId.value = null
+      persist()
+      await waitUntilOpen()
+      await refresh()
+    })
+  }
+
+  function chats_reset(): void {
+    for (const key of Object.keys(chats)) delete chats[key]
+    pinned.value = []
+  }
+
+  async function resume(): Promise<void> {
+    if (caseId.value === null || token.value === null) return
+    await guarded(async () => {
+      await refresh()
+      await waitUntilOpen()
+    })
+  }
+
+  async function inspect(): Promise<void> {
+    if (caseId.value === null || selectedLocation.value === null || selectedHour.value === null) return
+    const id = caseId.value
+    const result = await guarded(() => api.inspect(id, selectedLocation.value ?? '', selectedHour.value ?? ''))
+    if (result) {
+      evidence.value = result
+      await refresh()
+    }
+  }
+
+  async function ask(question: string): Promise<void> {
+    const id = caseId.value
+    const person = witnessId.value
+    const text = question.trim()
+    if (id === null || person === null || text === '') return
+
+    const thread = (chats[person] ??= [])
+    thread.push({ from: 'player', text })
+    thinking.value = true
+    error.value = null
+    try {
+      const answer = await api.ask(id, person, text)
+      thread.push({ from: 'witness', text: answer.reply, mood: answer.mood, degraded: answer.degraded })
+      for (const fact of answer.revealedFacts) {
+        if (!pinned.value.some((p) => p.id === fact.id)) pinned.value = [...pinned.value, { ...fact, personId: person }]
+      }
+    } catch (e) {
+      thread.pop()
+      fail(e)
+    } finally {
+      thinking.value = false
+      persist()
+    }
+  }
+
+  async function accuse(personId: string): Promise<void> {
+    const id = caseId.value
+    if (id === null) return
+    const result = await guarded(() => api.accuse(id, personId))
+    if (result) view.value = result
+  }
+
+  function leave(): void {
+    stopWaiting()
+    caseId.value = null
+    view.value = null
+    chats_reset()
+    persist()
+  }
+
+  return {
+    token,
+    caseId,
+    view,
+    evidence,
+    chats,
+    pinned,
+    selectedLocation,
+    selectedHour,
+    witnessId,
+    busy,
+    thinking,
+    error,
+    caseFile,
+    hours,
+    isOpen,
+    isClosed,
+    start,
+    resume,
+    refresh,
+    inspect,
+    ask,
+    accuse,
+    leave,
+  }
+}
+
+export type Game = ReturnType<typeof createGame>

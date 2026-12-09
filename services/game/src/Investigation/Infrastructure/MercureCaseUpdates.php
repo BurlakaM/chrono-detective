@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Investigation\Infrastructure;
+
+use App\Investigation\Domain\CaseSubscription;
+use App\Investigation\Domain\CaseUpdates;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
+
+#[AsAlias(CaseUpdates::class)]
+final readonly class MercureCaseUpdates implements CaseUpdates
+{
+    private const string HUB_PATH = '/.well-known/mercure';
+
+    public function __construct(
+        private HubInterface $hub,
+        private MercureTokens $tokens,
+        private LoggerInterface $logger,
+    ) {
+    }
+
+    public function opened(string $caseId): void
+    {
+        try {
+            $this->hub->publish(new Update(self::topic($caseId), json_encode(['type' => 'case.opened'], \JSON_THROW_ON_ERROR), private: true));
+        } catch (\Throwable $e) {
+            // Хаб не повинен блокувати обробку повідомлень: клієнт має запасний опитувальний режим.
+            $this->logger->warning('Mercure publish failed.', ['caseId' => $caseId, 'error' => $e->getMessage()]);
+        }
+    }
+
+    public function subscriptionFor(string $caseId): CaseSubscription
+    {
+        return new CaseSubscription(self::HUB_PATH, self::topic($caseId), $this->tokens->subscriber([self::topic($caseId)]));
+    }
+
+    private static function topic(string $caseId): string
+    {
+        return '/cases/'.$caseId;
+    }
+}

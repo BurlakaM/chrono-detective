@@ -206,6 +206,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: list<scalar|Param|null>,
  *     }>,
  * }
+ * @psalm-type WebLinkConfig = bool|array{ // Web links configuration
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ * }
  * @psalm-type MessengerConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     routing?: array<string, Param|string|list<scalar|Param|null>>,
@@ -501,7 +504,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     type_info?: TypeInfoConfig,
  *     property_info?: PropertyInfoConfig,
  *     cache?: CacheConfig,
- *     web_link?: mixed,
+ *     web_link?: WebLinkConfig,
  *     lock?: mixed,
  *     semaphore?: mixed,
  *     messenger?: MessengerConfig,
@@ -1409,6 +1412,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     cache?: CacheConfig,
  *     serializer?: SerializerConfig,
  *     validation?: ValidationConfig,
+ *     web_link?: WebLinkConfig,
  *     messenger?: MessengerConfig,
  *     type_info?: TypeInfoConfig,
  *     property_access?: PropertyAccessConfig,
@@ -1427,6 +1431,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
+ *         web_link?: WebLinkConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
@@ -1446,6 +1451,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
+ *         web_link?: WebLinkConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
@@ -1465,6 +1471,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         cache?: CacheConfig,
  *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
+ *         web_link?: WebLinkConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
