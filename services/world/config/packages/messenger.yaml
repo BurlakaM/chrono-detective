@@ -19,7 +19,7 @@ messenger:
             options:
                 confirm_timeout: 5
                 exchange: { name: world.events, type: fanout }
-                queues: { game.world-events: ~ }
+                queues: { game.world-events: ~, witness.world-events: ~ }
         incoming:
             dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
             serializer: App\Shared\Infrastructure\Messaging\IntegrationSerializer

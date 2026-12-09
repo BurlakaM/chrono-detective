@@ -14,6 +14,7 @@ final readonly class CrimePlan
      * @param non-empty-list<string> $suspects     один із них стане злочинцем, вибір залежить від seed
      * @param array<string, string>  $preparations suspectId => що підозрюваний робить, готуючись
      * @param array<string, string>  $traces       suspectId => слід на місці злочину
+     * @param array<string, Alibi>   $alibis       suspectId => що він скаже про момент злочину
      */
     private function __construct(
         public string $victimId,
@@ -23,6 +24,7 @@ final readonly class CrimePlan
         public GameTime $preparationAt,
         public array $preparations,
         public array $traces,
+        public array $alibis,
     ) {
     }
 
@@ -42,6 +44,7 @@ final readonly class CrimePlan
             GameTime::fromString($preparation->string('at')),
             $preparation->stringMap('activities'),
             $payload->optionalStringMap('traces'),
+            array_map(Alibi::fromPayload(...), $payload->optionalObjectMap('alibis')),
         );
     }
 
@@ -55,6 +58,7 @@ final readonly class CrimePlan
             'suspects' => $this->suspects,
             'preparation' => ['at' => $this->preparationAt->toString(), 'activities' => $this->preparations],
             'traces' => $this->traces,
+            'alibis' => array_map(static fn (Alibi $a): array => $a->toPayload(), $this->alibis),
         ];
     }
 }

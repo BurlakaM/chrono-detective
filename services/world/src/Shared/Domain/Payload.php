@@ -38,6 +38,26 @@ final readonly class Payload
         return isset($this->data[$key]) ? $this->stringMap($key) : [];
     }
 
+    /** @return array<string, self> порожній масив, якщо поля немає */
+    public function optionalObjectMap(string $key): array
+    {
+        if (!isset($this->data[$key])) {
+            return [];
+        }
+
+        $map = [];
+        foreach ($this->array($key) as $name => $item) {
+            $map[(string) $name] = is_array($item) ? new self($item) : throw InvalidPayload::expected($key, 'map of objects');
+        }
+
+        return $map;
+    }
+
+    public function optionalString(string $key): ?string
+    {
+        return isset($this->data[$key]) ? $this->string($key) : null;
+    }
+
     public function object(string $key): self
     {
         return new self($this->array($key));

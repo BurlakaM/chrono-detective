@@ -1,0 +1,30 @@
+messenger:
+    default_bus: command.bus
+    failure_transport: failed
+    buses:
+        command.bus:
+            middleware:
+                - App\Shared\Infrastructure\Messenger\TransactionMiddleware
+        query.bus: ~
+        event.bus:
+            middleware:
+                - App\Shared\Infrastructure\Messenger\TransactionMiddleware
+
+    transports:
+        incoming:
+            dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+            serializer: App\Shared\Infrastructure\Messaging\IntegrationSerializer
+            options:
+                confirm_timeout: 5
+                exchange: { name: world.events, type: fanout }
+                queues: { witness.world-events: ~ }
+            retry_strategy:
+                max_retries: 3
+                delay: 1000
+                multiplier: 3
+        failed: 'doctrine://default?queue_name=failed'
+
+when@test:
+    messenger:
+        transports:
+            incoming: 'in-memory://'

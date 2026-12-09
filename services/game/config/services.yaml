@@ -13,3 +13,5 @@ when@test:
     services:
         App\Tests\Support\FakeTruthOracle: ~
         App\Investigation\Domain\TruthOracle: '@App\Tests\Support\FakeTruthOracle'
+        App\Tests\Support\FakeWitnessInterrogator: ~
+        App\Investigation\Domain\WitnessInterrogator: '@App\Tests\Support\FakeWitnessInterrogator'

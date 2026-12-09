@@ -125,6 +125,14 @@ final readonly class Scenario
         if ($crime->traces !== [] && array_diff($crime->suspects, array_keys($crime->traces)) !== []) {
             throw InvalidScenario::because('traces must be given for every suspect or for none.');
         }
+        if ($crime->alibis !== [] && array_diff($crime->suspects, array_keys($crime->alibis)) !== []) {
+            throw InvalidScenario::because('alibis must be given for every suspect or for none.');
+        }
+        foreach ($crime->alibis as $alibi) {
+            if (!\in_array($alibi->locationId, $this->locationIds(), true)) {
+                throw InvalidScenario::because('an alibi names an unknown location.');
+            }
+        }
         if (!$crime->preparationAt->isBefore($crime->at)) {
             throw InvalidScenario::because('preparation must happen before the crime.');
         }

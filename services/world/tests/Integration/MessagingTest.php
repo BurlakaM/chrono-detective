@@ -42,7 +42,7 @@ final class MessagingTest extends WebTestCase
         $this->consumeCaseRequest();
 
         self::assertSame($events, $this->scalar('SELECT count(*) FROM events'));
-        self::assertSame(1, $this->scalar('SELECT count(*) FROM outbox'));
+        self::assertSame(2, $this->scalar('SELECT count(*) FROM outbox'));
     }
 
     public function test_record_matches_the_contract_and_hides_the_solution(): void
@@ -62,6 +62,16 @@ final class MessagingTest extends WebTestCase
         }
     }
 
+    public function test_witness_knowledge_matches_the_contract_and_never_names_the_culprit(): void
+    {
+        $this->consumeCaseRequest();
+        $json = $this->connection->fetchOne("SELECT payload FROM outbox WHERE type = 'world.witness_knowledge.v1'");
+        self::assertIsString($json);
+
+        self::assertEquals($this->contract('world.witness_knowledge.v1'), json_decode($json, true));
+        self::assertStringNotContainsStringIgnoringCase('culprit', $json);
+    }
+
     public function test_relay_marks_a_message_only_after_it_was_sent(): void
     {
         $this->consumeCaseRequest();
@@ -73,11 +83,13 @@ final class MessagingTest extends WebTestCase
             }
         };
         self::assertSame(0, (new OutboxRelay($this->connection, $broken, new NullLogger()))->relayBatch());
-        self::assertSame(1, $this->scalar('SELECT count(*) FROM outbox WHERE published_at IS NULL AND attempts = 1'));
+        // Після першої помилки решту не чіпаємо, щоб зберегти порядок.
+        self::assertSame(2, $this->scalar('SELECT count(*) FROM outbox WHERE published_at IS NULL'));
+        self::assertSame(1, $this->scalar('SELECT sum(attempts) FROM outbox'));
 
         $transport = new InMemoryTransport();
-        self::assertSame(1, (new OutboxRelay($this->connection, $transport, new NullLogger()))->relayBatch());
-        self::assertCount(1, $transport->getSent());
+        self::assertSame(2, (new OutboxRelay($this->connection, $transport, new NullLogger()))->relayBatch());
+        self::assertCount(2, $transport->getSent());
         self::assertSame(0, $this->scalar('SELECT count(*) FROM outbox WHERE published_at IS NULL'));
     }
 

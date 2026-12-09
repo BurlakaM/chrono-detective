@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Llm\Infrastructure;
+
+use App\Llm\Domain\CompletionRequest;
+use App\Llm\Domain\CompletionResult;
+use App\Llm\Domain\LanguageModel;
+
+/**
+ * Модель без мережі для розробки й тестів. Знаходить у системному промпті рядки фактів
+ * виду "[id] текст" і розповідає ті з них, чиї слова зустрічаються в останньому питанні.
+ */
+final class FakeLanguageModel implements LanguageModel
+{
+    /** @var list<CompletionRequest> */
+    public array $requests = [];
+
+    /** @param (\Closure(CompletionRequest): string)|null $responder підміна відповіді в тестах */
+    public function __construct(private readonly ?\Closure $responder = null)
+    {
+    }
+
+    public function complete(CompletionRequest $request): CompletionResult
+    {
+        $this->requests[] = $request;
+        $content = $this->responder !== null ? ($this->responder)($request) : $this->defaultAnswer($request);
+
+        return new CompletionResult($content, 'fake', (int) (mb_strlen($request->systemPrompt) / 4), (int) (mb_strlen($content) / 4));
+    }
+
+    private function defaultAnswer(CompletionRequest $request): string
+    {
+        $question = mb_strtolower(array_last($request->messages)->content ?? '');
+        $words = array_filter(
+            preg_split('/[^\p{L}]+/u', $question) ?: [],
+            static fn (string $word): bool => mb_strlen($word) >= 5,
+        );
+
+        $ids = [];
+        $texts = [];
+        preg_match_all('/^\[([^\]]+)\] (.+)$/mu', $request->systemPrompt, $matches, \PREG_SET_ORDER);
+        foreach ($matches as [, $id, $text]) {
+            foreach ($words as $word) {
+                if (str_contains(mb_strtolower($text), mb_substr($word, 0, 5))) {
+                    $ids[] = $id;
+                    $texts[] = $text;
+                    break;
+                }
+            }
+        }
+
+        if ($request->schema === null) {
+            return 'Нічого не можу додати.';
+        }
+
+        return json_encode([
+            'reply' => $texts === [] ? 'Про це я нічого не знаю.' : 'Пам\'ятаю таке: '.implode(' ', $texts),
+            'mood' => 'neutral',
+            'revealedFactIds' => $ids,
+        ], \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
+    }
+}

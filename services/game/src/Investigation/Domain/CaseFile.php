@@ -35,6 +35,12 @@ final readonly class CaseFile
         }
     }
 
+    /** Допитати можна будь-кого зі справи, крім жертви. */
+    public function assertCanQuestion(string $personId): void
+    {
+        $this->assertCanAccuse($personId);
+    }
+
     public function assertCanAccuse(string $personId): void
     {
         if ($personId === $this->victimId || !\in_array($personId, array_column($this->people, 'id'), true)) {

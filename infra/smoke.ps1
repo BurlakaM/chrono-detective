@@ -26,6 +26,18 @@ try {
     $evidence = Invoke-Api Post "/api/v1/cases/$($case.id)/inspections" @{ locationId = 'library'; hour = '17:00' }
     "inspected library 17:00: $(@($evidence.observations).Count) observation(s)"
 
+    # Witness knowledge arrives on its own queue, so retry a few times.
+    $testimony = $null
+    for ($i = 0; $i -lt 20 -and $null -eq $testimony; $i++) {
+        try {
+            $testimony = Invoke-Api Post "/api/v1/cases/$($case.id)/witnesses/olena/questions" @{ question = -join ([char[]](0x041a,0x043e,0x0433,0x043e,0x0020,0x0442,0x0438,0x0020,0x0431,0x0430,0x0447,0x0438,0x043b,0x0430,0x0020,0x0443,0x0020,0x0431,0x0456,0x0431,0x043b,0x0456,0x043e,0x0442,0x0435,0x0446,0x0456,0x0020,0x0432,0x0432,0x0435,0x0447,0x0435,0x0440,0x0456,0x003f)) }
+        } catch {
+            Start-Sleep -Milliseconds 500
+        }
+    }
+    if ($null -eq $testimony) { throw 'Witness did not answer.' }
+    "olena says: $($testimony.reply) [mood $($testimony.mood), degraded $($testimony.degraded), facts $(@($testimony.revealedFacts).Count)]"
+
     $verdict = Invoke-Api Post "/api/v1/cases/$($case.id)/accusation" @{ personId = 'ivanna' }
     "accused ivanna: $($verdict.status)"
     if (@('solved', 'failed') -notcontains $verdict.status) { throw 'No verdict.' }

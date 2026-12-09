@@ -62,6 +62,15 @@ final class CasePlaythroughTest extends WebTestCase
         $this->call('POST', $url.'/accusation', $token, ['personId' => 'matvii']);
         self::assertResponseStatusCodeSame(422);
 
+        $asked = $this->call('POST', $url.'/witnesses/olena/questions', $token, ['question' => 'Де ти була ввечері?']);
+        self::assertResponseIsSuccessful();
+        self::assertSame('olena', $asked['personId']);
+        self::assertNotEmpty($asked['revealedFacts']);
+        $this->call('POST', $url.'/witnesses/matvii/questions', $token, ['question' => 'Привіт?']);
+        self::assertResponseStatusCodeSame(422);
+        $this->call('POST', $url.'/witnesses/olena/questions', $token, ['question' => '']);
+        self::assertResponseStatusCodeSame(422);
+
         self::assertSame('solved', $this->call('POST', $url.'/accusation', $token, ['personId' => 'ivanna'])['status']);
         $this->call('POST', $url.'/accusation', $token, ['personId' => 'taras']);
         self::assertResponseStatusCodeSame(409);
@@ -70,6 +79,17 @@ final class CasePlaythroughTest extends WebTestCase
         self::assertInstanceOf(RebuildCaseFiles::class, $rebuild);
         self::assertSame(1, $rebuild());
         self::assertSame($observations, $this->scalar('SELECT count(*) FROM case_observations'));
+    }
+
+    public function test_nobody_can_be_questioned_before_the_case_file_arrives(): void
+    {
+        $token = $this->register();
+        $case = $this->call('POST', '/api/v1/cases', $token);
+        self::assertIsString($case['id']);
+
+        $this->call('POST', '/api/v1/cases/'.$case['id'].'/witnesses/olena/questions', $token, ['question' => 'Привіт?']);
+
+        self::assertResponseStatusCodeSame(409);
     }
 
     public function test_another_players_case_does_not_exist(): void

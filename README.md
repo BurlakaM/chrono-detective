@@ -41,6 +41,7 @@
 | `GET /api/v1/cases/{id}` | стан і матеріали справи |
 | `POST /api/v1/cases/{id}/inspections` | `{"locationId":"library","hour":"17:00"}` |
 | `GET /api/v1/cases/{id}/evidence` | усе, що вже оглянуто |
+| `POST /api/v1/cases/{id}/witnesses/{personId}/questions` | допит: `{"question":"Де ти був о 21:15?"}`, у відповіді `reply`, `mood`, `revealedFacts` |
 | `POST /api/v1/cases/{id}/accusation` | `{"personId":"ivanna"}`, одна спроба |
 
 Недоставлені повідомлення:
@@ -48,6 +49,27 @@
 ```powershell
 docker compose exec game php bin/console messenger:failed:show
 ```
+
+## Свідки й LLM
+
+За замовчуванням `LLM_PROVIDER=fake`: відповіді без мережі, ключ не потрібен. Щоб говорити з Groq, створіть
+`services/witness/.env.local` (він у `.gitignore`):
+
+```dotenv
+LLM_PROVIDER=openai_compatible
+LLM_API_KEY=ваш_ключ
+```
+
+Інший OpenAI-сумісний сервіс (OpenAI, OpenRouter, локальна Ollama) змінюється лише в env:
+
+```dotenv
+LLM_BASE_URL=http://host.docker.internal:11434/v1
+LLM_MODEL_FAST=qwen3:8b
+LLM_MODEL_SMART=qwen3:8b
+LLM_STRUCTURED_OUTPUT=json_object
+```
+
+Після зміни env: `docker compose up -d --force-recreate witness witness-consumer`.
 
 ## Симуляція без гри
 

@@ -22,6 +22,11 @@ final readonly class GameTime
         return new self((int) $hours * 60 + (int) $minutes);
     }
 
+    public static function fromMinutes(int $minutes): self
+    {
+        return new self($minutes);
+    }
+
     public function plus(int $minutes): self
     {
         return new self($this->minutes + $minutes);

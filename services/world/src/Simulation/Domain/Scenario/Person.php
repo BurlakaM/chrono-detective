@@ -13,6 +13,7 @@ final readonly class Person
     private function __construct(
         public string $id,
         public string $name,
+        public string $persona,
         public string $home,
         public array $routine,
     ) {
@@ -23,6 +24,7 @@ final readonly class Person
         return new self(
             $payload->string('id'),
             $payload->string('name'),
+            $payload->optionalString('persona') ?? 'Говорить просто і чесно.',
             $payload->string('home'),
             array_map(RoutineSlot::fromPayload(...), $payload->objects('routine')),
         );
@@ -54,6 +56,7 @@ final readonly class Person
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'persona' => $this->persona,
             'home' => $this->home,
             'routine' => array_map(static fn (RoutineSlot $slot): array => $slot->toPayload(), $this->routine),
         ];

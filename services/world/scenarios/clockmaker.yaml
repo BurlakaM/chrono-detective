@@ -17,6 +17,7 @@ locations:
 people:
     - id: matvii
       name: "Матвій, годинникар"
+      persona: "Скупий на слова, говорить сухо, не любить, коли його відволікають."
       home: houses
       routine:
           - { at: "09:00", places: [workshop], activities: ["відчинив майстерню", "завів вітринні годинники"] }
@@ -26,6 +27,7 @@ people:
 
     - id: olena
       name: "Олена, аптекарка"
+      persona: "Ввічлива й обережна, говорить точно, як фармацевт, і перепитує, якщо питання нечітке."
       home: houses
       routine:
           - { at: "08:30", places: [pharmacy], activities: ["відчинила аптеку"] }
@@ -36,6 +38,7 @@ people:
 
     - id: taras
       name: "Тарас, шинкар"
+      persona: "Балакучий і трохи грубуватий, любить жарти та прислів'я."
       home: tavern
       routine:
           - { at: "10:00", places: [square], activities: ["торгувався за бочку сидру"] }
@@ -45,6 +48,7 @@ people:
 
     - id: ivanna
       name: "Іванна, бібліотекарка"
+      persona: "Тиха й стримана, говорить літературно, зважує кожне слово."
       home: houses
       routine:
           - { at: "09:30", places: [library], activities: ["розбирала архів міської ради"] }
@@ -54,6 +58,7 @@ people:
 
     - id: petro
       name: "Петро, листоноша"
+      persona: "Метушливий, охоче ділиться чутками, але часто плутає дрібниці."
       home: houses
       routine:
           - { at: "09:00", places: [square], activities: ["розносив листи"] }
@@ -77,3 +82,8 @@ crime:
         olena: "на верстаку стоїть чашка з білим осадом на дні"
         taras: "під верстаком лежить обривок боргової розписки"
         ivanna: "у замку дверей стирчить ключ із латунною биркою"
+    # Що скаже про 21:15 той, хто винен.
+    alibis:
+        olena: { at: "21:15", location: library, activity: "дочитувала стару газету" }
+        taras: { at: "21:15", location: tavern, activity: "наливав пізнім гостям" }
+        ivanna: { at: "21:15", location: library, activity: "складала каталог" }

@@ -13,6 +13,7 @@ use App\Simulation\Domain\CaseWorld;
 use App\Simulation\Domain\CaseWorldRepository;
 use App\Simulation\Domain\PublicRecord;
 use App\Simulation\Domain\Scenario\ScenarioCatalog;
+use App\Simulation\Domain\WitnessKnowledge;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /** Гра замовила справу: проживаємо добу й віддаємо публічний запис. */
@@ -21,6 +22,7 @@ final readonly class CaseRequestedHandler
 {
     private const string REQUESTED = 'game.case_requested.v1';
     private const string RECORDED = 'world.case_recorded.v1';
+    private const string KNOWLEDGE = 'world.witness_knowledge.v1';
 
     public function __construct(
         private Inbox $inbox,
@@ -45,6 +47,8 @@ final readonly class CaseRequestedHandler
         $world->advance(\PHP_INT_MAX);
         $this->worlds->save($world);
 
-        $this->outbox->add(self::RECORDED, $message->caseId, PublicRecord::fromHistory($this->worlds->history($id)));
+        $history = $this->worlds->history($id);
+        $this->outbox->add(self::RECORDED, $message->caseId, PublicRecord::fromHistory($history));
+        $this->outbox->add(self::KNOWLEDGE, $message->caseId, WitnessKnowledge::fromHistory($history));
     }
 }

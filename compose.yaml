@@ -18,6 +18,17 @@ x-game: &game
     DATABASE_URL: postgresql://game:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/game?serverVersion=18&charset=utf8
     MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
     WORLD_URL: http://world:8000
+    WITNESS_URL: http://witness:8000
+
+x-witness: &witness
+  image: chrono-witness
+  restart: unless-stopped
+  volumes: ["./services/witness:/app", "witness_var:/app/var", "./contracts:/contracts:ro"]
+  environment:
+    CELL_ID: ${CELL_ID:-cell-a}
+    DATABASE_URL: postgresql://witness:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/witness?serverVersion=18&charset=utf8
+    MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
+    REDIS_URL: redis://redis:6379
 
 # Воркери: той самий образ і код, інша команда, без HTTP-перевірки.
 x-worker: &worker
@@ -57,11 +68,15 @@ services:
     command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
 
   witness:
-    restart: unless-stopped
+    <<: *witness
     build: { context: ./services/witness, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
-    volumes: ["./services/witness:/app", "witness_var:/app/var"]
-    environment:
-      CELL_ID: ${CELL_ID:-cell-a}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  witness-consumer:
+    <<: [*worker, *witness]
+    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
 
   traefik:
     image: traefik:v3.8.1

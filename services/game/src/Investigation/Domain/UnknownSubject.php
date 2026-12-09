@@ -17,6 +17,11 @@ final class UnknownSubject extends \DomainException
         return new self(\sprintf('The case day has no hour "%s".', $hour));
     }
 
+    public static function witness(string $id): self
+    {
+        return new self(\sprintf('"%s" is not a witness in this case.', $id));
+    }
+
     public static function suspect(string $id): self
     {
         return new self(\sprintf('"%s" cannot be accused.', $id));
