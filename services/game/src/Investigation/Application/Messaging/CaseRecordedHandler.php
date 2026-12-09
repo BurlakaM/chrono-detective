@@ -26,8 +26,8 @@ final readonly class CaseRecordedHandler
 
     public function __invoke(IntegrationMessage $message): void
     {
-        if ($message->type === 'world.witness_knowledge.v1') {
-            return; // це повідомлення для witness; черга світу спільна
+        if (\in_array($message->type, ['world.witness_knowledge.v1', BranchRecordedHandler::TYPE], true)) {
+            return; // це повідомлення для witness чи для гілок; черга світу спільна
         }
         if ($message->type !== self::TYPE) {
             throw new \UnexpectedValueException(\sprintf('Unexpected message type "%s".', $message->type));

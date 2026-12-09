@@ -7,6 +7,7 @@ namespace App\Investigation\Domain;
 final class Investigation
 {
     private const int INSPECTIONS = 15;
+    public const int MAX_BRANCHES = 2;
 
     private function __construct(
         public readonly string $id,

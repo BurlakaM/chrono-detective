@@ -68,3 +68,22 @@ export interface Subscription {
   topic: string
   token: string
 }
+
+export interface Branch {
+  id: string
+  personId: string
+  locationId: string
+  time: string
+  ready: boolean
+}
+
+export interface BranchesView {
+  branches: Branch[]
+  branchesLeft: number
+}
+
+export interface Intervention {
+  personId: string
+  locationId: string
+  time: string
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AccuseDialog from './components/AccuseDialog.vue'
+import BranchPanel from './components/BranchPanel.vue'
 import CaseMap from './components/CaseMap.vue'
 import EvidenceBoard from './components/EvidenceBoard.vue'
 import InterrogationChat from './components/InterrogationChat.vue'
@@ -10,7 +11,7 @@ import { hourOf } from './lib/time'
 import { useGame } from './state'
 
 const game = useGame()
-const tab = ref<'witnesses' | 'board'>('witnesses')
+const tab = ref<'witnesses' | 'board' | 'branches'>('witnesses')
 const accusing = ref(false)
 
 onMounted(() => void game.resume())
@@ -21,17 +22,17 @@ const victim = computed(() => file.value?.people.find((p) => p.id === file.value
 const locationName = (id: string | null): string => file.value?.locations.find((l) => l.id === id)?.name ?? ''
 
 const here = computed(() =>
-  game.evidence.value.observations.filter(
+  game.currentEvidence.value.observations.filter(
     (o) => o.locationId === game.selectedLocation.value && hourOf(o.time) === game.selectedHour.value,
   ),
 )
 const inspectedHere = computed(() =>
-  game.evidence.value.inspections.filter((i) => i.locationId === game.selectedLocation.value).map((i) => i.hour),
+  game.currentEvidence.value.inspections.filter((i) => i.locationId === game.selectedLocation.value).map((i) => i.hour),
 )
 const alreadyInspected = computed(() => game.selectedHour.value !== null && inspectedHere.value.includes(game.selectedHour.value))
 const counts = computed(() => {
   const result: Record<string, number> = {}
-  for (const o of game.evidence.value.observations) {
+  for (const o of game.currentEvidence.value.observations) {
     if (hourOf(o.time) === game.selectedHour.value) result[o.locationId] = (result[o.locationId] ?? 0) + 1
   }
   return result
@@ -91,6 +92,22 @@ async function accuse(id: string): Promise<void> {
       <div class="grid">
         <section class="panel">
           <h2>Місце й час</h2>
+          <div v-if="game.branches.value.length > 0" class="timelines" role="group" aria-label="Історія">
+            <button :class="{ on: game.activeBranchId.value === null }" @click="game.activeBranchId.value = null">Основна</button>
+            <button
+              v-for="(b, i) in game.branches.value"
+              :key="b.id"
+              :class="{ on: game.activeBranchId.value === b.id }"
+              :disabled="!b.ready"
+              @click="game.activeBranchId.value = b.id"
+            >
+              Гілка {{ i + 1 }}{{ b.ready ? '' : ' …' }}
+            </button>
+          </div>
+          <p v-if="game.activeBranch.value" class="branch-note">
+            Ви дивитеся альтернативну історію: о {{ game.activeBranch.value.time }} відвели {{ file.people.find((p) => p.id === game.activeBranch.value?.personId)?.name }}
+            до місця «{{ locationName(game.activeBranch.value.locationId) }}».
+          </p>
           <p class="crime">
             {{ victim?.name }}: злочин о {{ file.crimeTime }}, {{ locationName(file.crimeLocationId) }}.
           </p>
@@ -124,6 +141,9 @@ async function accuse(id: string): Promise<void> {
             <button role="tab" :aria-selected="tab === 'witnesses'" :class="{ on: tab === 'witnesses' }" @click="tab = 'witnesses'">
               Допит
             </button>
+            <button role="tab" :aria-selected="tab === 'branches'" :class="{ on: tab === 'branches' }" @click="tab = 'branches'">
+              Гілки часу
+            </button>
             <button role="tab" :aria-selected="tab === 'board'" :class="{ on: tab === 'board' }" @click="tab = 'board'">
               Дошка доказів
             </button>
@@ -138,6 +158,25 @@ async function accuse(id: string): Promise<void> {
             :disabled="!game.isOpen.value"
             @select="(id) => (game.witnessId.value = id)"
             @ask="(q) => game.ask(q)"
+          />
+          <BranchPanel
+            v-else-if="tab === 'branches'"
+            :branches="game.branches.value"
+            :branches-left="game.branchesLeft.value"
+            :active-id="game.activeBranchId.value"
+            :people="file.people"
+            :locations="file.locations"
+            :hours="game.hours.value"
+            :start="file.start"
+            :crime-time="file.crimeTime"
+            :victim-id="file.victimId"
+            :default-location="game.selectedLocation.value"
+            :default-hour="game.selectedHour.value"
+            :main="game.evidence.value"
+            :evidence-of="game.branchEvidence"
+            :busy="game.busy.value"
+            @intervene="(i) => game.intervene(i)"
+            @show="(id) => (game.activeBranchId.value = id)"
           />
           <EvidenceBoard
             v-else

@@ -35,6 +35,18 @@ final readonly class CaseFile
         }
     }
 
+    /** Відвести можна будь-кого, крім жертви, у будь-яке місце, у чверть години між початком і злочином. */
+    public function assertCanIntervene(string $personId, string $locationId, string $time): void
+    {
+        $this->assertCanAccuse($personId);
+        if (!\in_array($locationId, array_column($this->locations, 'id'), true)) {
+            throw UnknownSubject::location($locationId);
+        }
+        if (preg_match('/^\d{2}:(00|15|30|45)$/', $time) !== 1 || $time <= $this->start || $time > $this->crimeTime) {
+            throw UnknownSubject::moment($time);
+        }
+    }
+
     /** Допитати можна будь-кого зі справи, крім жертви. */
     public function assertCanQuestion(string $personId): void
     {

@@ -43,6 +43,18 @@ final class InterrogationTest extends WebTestCase
         self::assertSame(1, $this->scalar('SELECT count(*) FROM inbox'));
     }
 
+    public function test_other_world_messages_on_the_shared_queue_are_ignored(): void
+    {
+        $bus = self::getContainer()->get('event.bus');
+        self::assertInstanceOf(MessageBusInterface::class, $bus);
+
+        foreach (['world.case_recorded.v1', 'world.branch_recorded.v1'] as $type) {
+            $bus->dispatch(new IntegrationMessage('0199a000-0000-7000-8000-0000000000ab', $type, 'cell-a', self::CASE_ID, []));
+        }
+
+        self::assertSame(0, $this->scalar('SELECT count(*) FROM inbox'));
+    }
+
     public function test_a_witness_tells_what_he_knows_and_the_answer_is_stored(): void
     {
         $this->deliverKnowledge();

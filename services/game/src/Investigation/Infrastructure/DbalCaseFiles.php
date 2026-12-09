@@ -20,16 +20,7 @@ final readonly class DbalCaseFiles implements CaseFiles
 
     public function store(string $caseId, array $record): void
     {
-        $payload = new Payload($record);
-        foreach ($payload->objects('observations') as $item) {
-            $this->connection->insert('case_observations', [
-                'case_id' => $caseId,
-                'time' => $item->string('time'),
-                'location_id' => $item->string('locationId'),
-                'person_id' => $item->string('personId'),
-                'activity' => $item->optionalString('activity'),
-            ]);
-        }
+        $this->storeObservations($caseId, (new Payload($record))->objects('observations'));
 
         unset($record['observations']);
         // Читаємо одразу, щоб зламане повідомлення не потрапило в проєкцію.
@@ -38,6 +29,19 @@ final readonly class DbalCaseFiles implements CaseFiles
             'case_id' => $caseId,
             'data' => json_encode($record, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE),
         ]);
+    }
+
+    public function storeObservations(string $subjectId, array $observations): void
+    {
+        foreach ($observations as $item) {
+            $this->connection->insert('case_observations', [
+                'case_id' => $subjectId,
+                'time' => $item->string('time'),
+                'location_id' => $item->string('locationId'),
+                'person_id' => $item->string('personId'),
+                'activity' => $item->optionalString('activity'),
+            ]);
+        }
     }
 
     public function find(string $caseId): ?CaseFile

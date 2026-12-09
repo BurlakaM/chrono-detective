@@ -6,6 +6,7 @@ namespace App\Simulation\Domain;
 
 use App\Shared\Domain\DomainEvent;
 use App\Simulation\Domain\Event\CaseStarted;
+use App\Simulation\Domain\Event\CrimeCommitted;
 use App\Simulation\Domain\Event\PersonActed;
 use App\Simulation\Domain\Event\PersonMoved;
 use App\Simulation\Domain\Scenario\Location;
@@ -31,6 +32,8 @@ final readonly class PublicRecord
         $crime = $scenario->crime;
 
         $observations = [];
+        // Місце злочину "темне" лише якщо злочин справді стався: на гілці його могли запобігти.
+        $crimeHappened = array_any($history, static fn (DomainEvent $e): bool => $e instanceof CrimeCommitted);
         foreach ($history as $event) {
             [$personId, $locationId, $time, $activity] = match (true) {
                 $event instanceof PersonMoved => [$event->personId, $event->toLocationId, $event->time, null],
@@ -40,7 +43,7 @@ final readonly class PublicRecord
             if ($personId === null) {
                 continue;
             }
-            if ($locationId === $crime->locationId && !$time->isBefore($crime->at)) {
+            if ($crimeHappened && $locationId === $crime->locationId && !$time->isBefore($crime->at)) {
                 continue;
             }
 

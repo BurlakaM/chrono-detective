@@ -72,6 +72,24 @@ final class MessagingTest extends WebTestCase
         self::assertStringNotContainsStringIgnoringCase('culprit', $json);
     }
 
+    public function test_intervention_creates_a_branch_and_records_it_without_touching_the_main_history(): void
+    {
+        $this->consumeCaseRequest();
+        $mainEvents = $this->scalar("SELECT count(*) FROM events WHERE stream_id = 'case-".self::CASE_ID."'");
+
+        $this->consumeIntervention();
+        $this->consumeIntervention();
+
+        self::assertSame($mainEvents, $this->scalar("SELECT count(*) FROM events WHERE stream_id = 'case-".self::CASE_ID."'"));
+        self::assertSame(1, $this->scalar('SELECT count(*) FROM branches'));
+        self::assertSame(3, $this->scalar('SELECT count(*) FROM outbox'));
+        $json = $this->connection->fetchOne("SELECT payload FROM outbox WHERE type = 'world.branch_recorded.v1'");
+        self::assertIsString($json);
+        self::assertEquals($this->contract('world.branch_recorded.v1'), json_decode($json, true));
+        self::assertStringNotContainsStringIgnoringCase('culprit', $json);
+        self::assertStringNotContainsString('crimeCommitted', $json);
+    }
+
     public function test_relay_marks_a_message_only_after_it_was_sent(): void
     {
         $this->consumeCaseRequest();
@@ -118,6 +136,19 @@ final class MessagingTest extends WebTestCase
         $this->client->jsonRequest('POST', '/internal/cases/0199a000-0000-7000-8000-0000000000ff/accusation', ['personId' => 'taras']);
         self::assertResponseStatusCodeSame(404);
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+    }
+
+    private function consumeIntervention(): void
+    {
+        $bus = self::getContainer()->get('event.bus');
+        self::assertInstanceOf(MessageBusInterface::class, $bus);
+        $bus->dispatch(new IntegrationMessage(
+            '0199a000-0000-7000-8000-00000000000b',
+            'game.intervention_requested.v1',
+            'cell-a',
+            self::CASE_ID,
+            $this->contract('game.intervention_requested.v1'),
+        ));
     }
 
     private function consumeCaseRequest(): void

@@ -8,10 +8,12 @@ use App\Shared\Domain\AggregateRoot;
 use App\Shared\Domain\DomainEvent;
 use App\Simulation\Domain\Event\CaseStarted;
 use App\Simulation\Domain\Event\CrimeCommitted;
+use App\Simulation\Domain\Event\InterventionApplied;
 use App\Simulation\Domain\Event\PersonActed;
 use App\Simulation\Domain\Event\PersonMoved;
 use App\Simulation\Domain\Event\TimeAdvanced;
 use App\Simulation\Domain\Exception\CaseAlreadyFinished;
+use App\Simulation\Domain\Exception\InvalidIntervention;
 use App\Simulation\Domain\Scenario\Person;
 use App\Simulation\Domain\Scenario\Scenario;
 
@@ -26,6 +28,9 @@ final class CaseWorld extends AggregateRoot
 
     /** @var array<string, string> personId => locationId */
     private array $positions = [];
+
+    /** @var array<string, array<string, string>> час => personId => locationId */
+    private array $interventions = [];
 
     public static function start(CaseId $id, Scenario $scenario, int $seed): self
     {
@@ -52,6 +57,29 @@ final class CaseWorld extends AggregateRoot
         return !$this->now->isBefore($this->scenario->end);
     }
 
+    /**
+     * Утручання в наступний тік: персонаж іде, куди скаже гравець, замість свого розпорядку.
+     * Викликається на гілці, яка щойно відгалузилася від основної історії.
+     */
+    public function intervene(string $personId, string $locationId): void
+    {
+        if ($this->isFinished()) {
+            throw CaseAlreadyFinished::withId($this->id);
+        }
+        if (!isset($this->positions[$personId])) {
+            throw InvalidIntervention::because('unknown person.');
+        }
+        if (array_find($this->scenario->locations, static fn ($l): bool => $l->id === $locationId) === null) {
+            throw InvalidIntervention::because('unknown location.');
+        }
+        $at = $this->now->plus($this->scenario->tickMinutes);
+        if ($this->scenario->crime->at->isBefore($at)) {
+            throw InvalidIntervention::because('the crime has already happened by then.');
+        }
+
+        $this->recordThat(new InterventionApplied($personId, $locationId, $at));
+    }
+
     /** Прокручує час уперед, але не далі кінця доби сценарію. */
     public function advance(int $ticks): void
     {
@@ -74,6 +102,7 @@ final class CaseWorld extends AggregateRoot
             $event instanceof TimeAdvanced => $this->applyTimeAdvanced($event),
             $event instanceof PersonMoved => $this->applyPersonMoved($event),
             $event instanceof CrimeCommitted => $this->applyCrimeCommitted(),
+            $event instanceof InterventionApplied => $this->interventions[$event->time->toString()][$event->personId] = $event->locationId,
             // Дія персонажа стан світу не змінює, це лише слід для розслідування.
             $event instanceof PersonActed => null,
             default => throw new \LogicException(\sprintf('CaseWorld cannot apply "%s".', $event::class)),
@@ -119,6 +148,12 @@ final class CaseWorld extends AggregateRoot
             if ($this->crimeCommitted && $person->id === $crime->victimId) {
                 continue;
             }
+            $forced = $this->interventions[$time->toString()][$person->id] ?? null;
+            if ($forced !== null) {
+                $this->move($person->id, $forced, $time);
+
+                continue;
+            }
             if ($isCrimeTime && ($person->id === $crime->victimId || $person->id === $this->culpritId)) {
                 $this->move($person->id, $crime->locationId, $time);
 
@@ -136,7 +171,8 @@ final class CaseWorld extends AggregateRoot
             ));
         }
 
-        if ($isCrimeTime) {
+        // Якщо гравець вчасно відвів злочинця чи жертву, злочину не буде.
+        if ($isCrimeTime && $this->positions[$this->culpritId] === $crime->locationId && $this->positions[$crime->victimId] === $crime->locationId) {
             $this->recordThat(new CrimeCommitted($this->culpritId, $crime->victimId, $crime->locationId, $time));
         }
     }

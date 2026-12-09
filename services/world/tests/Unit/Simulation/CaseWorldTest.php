@@ -12,6 +12,7 @@ use App\Simulation\Domain\Event\CrimeCommitted;
 use App\Simulation\Domain\Event\PersonActed;
 use App\Simulation\Domain\Event\PersonMoved;
 use App\Simulation\Domain\Exception\CaseAlreadyFinished;
+use App\Simulation\Domain\Exception\InvalidIntervention;
 use PHPUnit\Framework\TestCase;
 
 final class CaseWorldTest extends TestCase
@@ -125,6 +126,98 @@ final class CaseWorldTest extends TestCase
         self::assertSame('24:00', $world->now()->toString());
         $this->expectException(CaseAlreadyFinished::class);
         $world->advance(1);
+    }
+
+    public function test_diverting_the_culprit_at_crime_time_prevents_the_crime(): void
+    {
+        $culprit = $this->culpritOf(3);
+
+        $branch = $this->branchAfter(3, 52, $culprit, 'library');
+
+        self::assertSame([], array_filter($branch, static fn (DomainEvent $e): bool => $e instanceof CrimeCommitted));
+        self::assertNotSame([], array_filter($branch, static fn (DomainEvent $e): bool => $e instanceof PersonMoved && $e->personId === 'matvii' && $e->time->toString() === '21:15'));
+    }
+
+    public function test_diverting_an_innocent_person_does_not_prevent_the_crime(): void
+    {
+        $innocent = array_values(array_diff(['olena', 'taras', 'ivanna'], [$this->culpritOf(3)]))[0];
+
+        $branch = $this->branchAfter(3, 52, $innocent, 'library');
+
+        self::assertCount(1, array_filter($branch, static fn (DomainEvent $e): bool => $e instanceof CrimeCommitted));
+    }
+
+    public function test_an_intervention_does_not_shift_the_fate_of_other_people(): void
+    {
+        $culprit = $this->culpritOf(3);
+        $main = $this->start(3);
+        $main->advance(self::WHOLE_DAY);
+
+        $branch = $this->branchAfter(3, 52, $culprit, 'library');
+
+        self::assertEquals($this->bystanders($main->releaseEvents(), $culprit), $this->bystanders($branch, $culprit));
+    }
+
+    public function test_cannot_intervene_after_the_crime(): void
+    {
+        $world = $this->start(3);
+        $world->advance(53);
+
+        $this->expectException(InvalidIntervention::class);
+        $world->intervene('olena', 'library');
+    }
+
+    public function test_cannot_intervene_with_unknown_people_or_places(): void
+    {
+        $world = $this->start(3);
+        $world->advance(10);
+
+        try {
+            $world->intervene('ghost', 'library');
+            self::fail('Unknown person accepted.');
+        } catch (InvalidIntervention) {
+        }
+        $this->expectException(InvalidIntervention::class);
+        $world->intervene('olena', 'moon');
+    }
+
+    /**
+     * @param list<DomainEvent> $events
+     *
+     * @return list<DomainEvent>
+     */
+    private function bystanders(array $events, string $culprit): array
+    {
+        return array_values(array_filter(
+            $events,
+            static fn (DomainEvent $e): bool => ($e instanceof PersonMoved || $e instanceof PersonActed)
+                && !\in_array($e->personId, [$culprit, 'matvii'], true),
+        ));
+    }
+
+    private function culpritOf(int $seed): string
+    {
+        $started = $this->start($seed)->releaseEvents()[0];
+        self::assertInstanceOf(CaseStarted::class, $started);
+
+        return $started->culpritId;
+    }
+
+    /**
+     * Живе $ticks тіків, втручається в наступний і доживає до кінця доби (повна історія гілки).
+     *
+     * @return list<DomainEvent>
+     */
+    private function branchAfter(int $seed, int $ticks, string $personId, string $locationId): array
+    {
+        $world = $this->start($seed);
+        $world->advance($ticks);
+        $history = $world->releaseEvents();
+        $world = CaseWorld::reconstitute($history);
+        $world->intervene($personId, $locationId);
+        $world->advance(self::WHOLE_DAY);
+
+        return [...$history, ...$world->releaseEvents()];
     }
 
     private function start(int $seed): CaseWorld

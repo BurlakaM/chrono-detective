@@ -44,6 +44,10 @@
 | `GET /api/v1/cases/{id}/evidence` | усе, що вже оглянуто |
 | `POST /api/v1/cases/{id}/witnesses/{personId}/questions` | допит: `{"question":"Де ти був о 21:15?"}`, у відповіді `reply`, `mood`, `revealedFacts` |
 | `POST /api/v1/cases/{id}/subscription` | токен і тема Mercure для оновлень справи |
+| `POST /api/v1/cases/{id}/branches` | `{"personId":"petro","locationId":"workshop","time":"20:15"}`: втрутитися в минуле, до двох гілок на справу |
+| `GET /api/v1/cases/{id}/branches` | гілки справи й скільки їх лишилось |
+| `POST /api/v1/cases/{id}/branches/{branchId}/inspections` | огляд в альтернативній історії (бюджет оглядів спільний) |
+| `GET /api/v1/cases/{id}/branches/{branchId}/evidence` | що гравець бачив у гілці |
 | `POST /api/v1/cases/{id}/accusation` | `{"personId":"ivanna"}`, одна спроба |
 
 Недоставлені повідомлення:
@@ -54,7 +58,7 @@ docker compose exec game php bin/console messenger:failed:show
 
 ## Фронтенд
 
-Після `.\dev.ps1 up` відкрийте http://127.0.0.1:8080: карта, повзунок часу, допит і дошка доказів.
+Після `.\dev.ps1 up` відкрийте http://127.0.0.1:8080: карта, повзунок часу, допит, дошка доказів і гілки часу (вкладка «Гілки часу»: відведіть людину в інше місце, світ проживе альтернативну добу, а порівняння покаже різницю там, де ви дивилися в обох історіях).
 Traefik віддає `/api` і Mercure з `game`, решту з Vite (`web/`, Vue 3 + TypeScript). Стан гри лежить у `localStorage`,
 тож сторінку можна перезавантажити посеред справи.
 

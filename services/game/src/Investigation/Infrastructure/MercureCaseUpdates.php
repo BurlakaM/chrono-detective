@@ -25,8 +25,19 @@ final readonly class MercureCaseUpdates implements CaseUpdates
 
     public function opened(string $caseId): void
     {
+        $this->publish($caseId, ['type' => 'case.opened']);
+    }
+
+    public function branchReady(string $caseId, string $branchId): void
+    {
+        $this->publish($caseId, ['type' => 'branch.ready', 'branchId' => $branchId]);
+    }
+
+    /** @param array<string, string> $message */
+    private function publish(string $caseId, array $message): void
+    {
         try {
-            $this->hub->publish(new Update(self::topic($caseId), json_encode(['type' => 'case.opened'], \JSON_THROW_ON_ERROR), private: true));
+            $this->hub->publish(new Update(self::topic($caseId), json_encode($message, \JSON_THROW_ON_ERROR), private: true));
         } catch (\Throwable $e) {
             // Хаб не повинен блокувати обробку повідомлень: клієнт має запасний опитувальний режим.
             $this->logger->warning('Mercure publish failed.', ['caseId' => $caseId, 'error' => $e->getMessage()]);

@@ -11,6 +11,7 @@ final readonly class InspectLocationCommand
         public string $playerId,
         public string $locationId,
         public string $hour,
+        public ?string $branchId = null,
     ) {
     }
 }

@@ -24,7 +24,7 @@ final readonly class HttpTruthOracle implements TruthOracle
         // Короткий таймаут: на час запиту тримаємо блокування рядка.
         $response = $this->httpClient->request('POST', $this->worldUrl.'/internal/cases/'.$caseId.'/accusation', [
             'json' => ['personId' => $personId],
-            'timeout' => 3,
+            'timeout' => 10,
             'max_duration' => 5,
         ])->toArray();
 

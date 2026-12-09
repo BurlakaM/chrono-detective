@@ -15,6 +15,8 @@ abstract readonly class InvestigationController
 {
     protected const array ID = ['caseId' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'];
 
+    protected const array BRANCH = ['branchId' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'];
+
     public function __construct(
         #[Autowire(service: 'command.bus')]
         protected MessageBusInterface $commandBus,

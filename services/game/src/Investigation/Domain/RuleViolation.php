@@ -17,6 +17,11 @@ final class RuleViolation extends \DomainException
         return new self('The case is already closed.');
     }
 
+    public static function noBranchesLeft(): self
+    {
+        return new self('No time branches left. Use the ones you have.');
+    }
+
     public static function noInspectionsLeft(): self
     {
         return new self('No inspections left. It is time to accuse someone.');

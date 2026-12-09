@@ -6,6 +6,7 @@ namespace App\Investigation\Application\Messaging;
 
 use App\Investigation\Domain\CaseFiles;
 use App\Shared\Application\Messaging\Inbox;
+use App\Shared\Domain\Payload;
 
 /** Перебудовує проєкцію з отриманих повідомлень. */
 final readonly class RebuildCaseFiles
@@ -24,6 +25,10 @@ final readonly class RebuildCaseFiles
         foreach ($this->inbox->received(CaseRecordedHandler::TYPE) as $caseId => $record) {
             $this->caseFiles->store($caseId, $record);
             ++$rebuilt;
+        }
+        foreach ($this->inbox->received(BranchRecordedHandler::TYPE) as $record) {
+            $payload = new Payload($record);
+            $this->caseFiles->storeObservations($payload->string('branchId'), $payload->objects('observations'));
         }
 
         return $rebuilt;

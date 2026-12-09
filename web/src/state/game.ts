@@ -1,6 +1,6 @@
 import { computed, reactive, ref } from 'vue'
 import { ApiError, type GameApi } from '../api/client'
-import type { CaseView, Evidence, RevealedFact, Subscription } from '../api/types'
+import type { Branch, CaseView, Evidence, Intervention, RevealedFact, Subscription } from '../api/types'
 import { hoursBetween } from '../lib/time'
 
 export interface ChatMessage {
@@ -54,6 +54,11 @@ export function createGame(deps: GameDeps) {
   const selectedLocation = ref<string | null>(null)
   const selectedHour = ref<string | null>(null)
   const witnessId = ref<string | null>(null)
+  const branches = ref<Branch[]>([])
+  const branchesLeft = ref(0)
+  const branchEvidence = reactive<Record<string, Evidence>>({})
+  /** Яку історію дивимося: null означає основну. */
+  const activeBranchId = ref<string | null>(null)
   const busy = ref(false)
   const thinking = ref(false)
   const error = ref<string | null>(null)
@@ -63,6 +68,10 @@ export function createGame(deps: GameDeps) {
 
   const caseFile = computed(() => view.value?.caseFile ?? null)
   const hours = computed(() => (caseFile.value ? hoursBetween(caseFile.value.start, caseFile.value.end) : []))
+  const activeBranch = computed(() => branches.value.find((b) => b.id === activeBranchId.value) ?? null)
+  const currentEvidence = computed<Evidence>(() =>
+    activeBranchId.value === null ? evidence.value : (branchEvidence[activeBranchId.value] ?? { inspections: [], observations: [] }),
+  )
   const isOpen = computed(() => view.value?.status === 'open')
   const isClosed = computed(() => view.value?.status === 'solved' || view.value?.status === 'failed')
 
@@ -104,19 +113,39 @@ export function createGame(deps: GameDeps) {
     try {
       view.value = await api.getCase(caseId.value)
       if (view.value.status !== 'preparing') {
-        stopWaiting()
         if (selectedHour.value === null) selectedHour.value = hours.value[0] ?? null
         evidence.value = await api.getEvidence(caseId.value)
+        await refreshBranches(caseId.value)
       }
+      syncWaiting()
     } catch (e) {
       fail(e)
     }
   }
 
+  async function refreshBranches(id: string): Promise<void> {
+    const result = await api.branches(id)
+    branches.value = result.branches
+    branchesLeft.value = result.branchesLeft
+    for (const branch of result.branches) {
+      if (branch.ready) branchEvidence[branch.id] = await api.branchEvidence(id, branch.id)
+    }
+  }
+
+  /** Чекаємо на world, поки справа готується або гілка ще проживається. */
+  function needsWaiting(): boolean {
+    return view.value?.status === 'preparing' || branches.value.some((b) => !b.ready)
+  }
+
+  function syncWaiting(): void {
+    if (needsWaiting()) void waitForWorld()
+    else stopWaiting()
+  }
+
   /** Чекає, поки світ відповість: Mercure, а для надійності ще й опитування. */
-  async function waitUntilOpen(): Promise<void> {
+  async function waitForWorld(): Promise<void> {
     const id = caseId.value
-    if (id === null || view.value?.status !== 'preparing') return
+    if (id === null || poller !== null) return
     poller = setInterval(() => void refresh(), deps.pollMs ?? 2000)
     try {
       const subscription = await api.subscription(id)
@@ -144,10 +173,18 @@ export function createGame(deps: GameDeps) {
       selectedLocation.value = null
       selectedHour.value = null
       witnessId.value = null
+      resetBranches()
       persist()
-      await waitUntilOpen()
+      await waitForWorld()
       await refresh()
     })
+  }
+
+  function resetBranches(): void {
+    branches.value = []
+    branchesLeft.value = 0
+    activeBranchId.value = null
+    for (const key of Object.keys(branchEvidence)) delete branchEvidence[key]
   }
 
   function chats_reset(): void {
@@ -159,17 +196,34 @@ export function createGame(deps: GameDeps) {
     if (caseId.value === null || token.value === null) return
     await guarded(async () => {
       await refresh()
-      await waitUntilOpen()
     })
   }
 
   async function inspect(): Promise<void> {
     if (caseId.value === null || selectedLocation.value === null || selectedHour.value === null) return
     const id = caseId.value
-    const result = await guarded(() => api.inspect(id, selectedLocation.value ?? '', selectedHour.value ?? ''))
+    const branchId = activeBranchId.value
+    const place = selectedLocation.value
+    const hour = selectedHour.value
+    const result = await guarded(() =>
+      branchId === null ? api.inspect(id, place, hour) : api.inspectInBranch(id, branchId, place, hour),
+    )
     if (result) {
-      evidence.value = result
+      if (branchId === null) evidence.value = result
+      else branchEvidence[branchId] = result
       await refresh()
+    }
+  }
+
+  /** Утручання в минуле: world відгалузить історію й проживе її до кінця доби. */
+  async function intervene(intervention: Intervention): Promise<void> {
+    const id = caseId.value
+    if (id === null) return
+    const result = await guarded(() => api.createBranch(id, intervention))
+    if (result) {
+      branches.value = result.branches
+      branchesLeft.value = result.branchesLeft
+      syncWaiting()
     }
   }
 
@@ -209,6 +263,7 @@ export function createGame(deps: GameDeps) {
     stopWaiting()
     caseId.value = null
     view.value = null
+    resetBranches()
     chats_reset()
     persist()
   }
@@ -223,6 +278,12 @@ export function createGame(deps: GameDeps) {
     selectedLocation,
     selectedHour,
     witnessId,
+    branches,
+    branchesLeft,
+    branchEvidence,
+    activeBranchId,
+    activeBranch,
+    currentEvidence,
     busy,
     thinking,
     error,
@@ -234,6 +295,7 @@ export function createGame(deps: GameDeps) {
     resume,
     refresh,
     inspect,
+    intervene,
     ask,
     accuse,
     leave,

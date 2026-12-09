@@ -47,6 +47,10 @@ function setup(overrides: Partial<Mocks> = {}) {
     ask: vi.fn(),
     accuse: vi.fn(),
     subscription: vi.fn().mockResolvedValue({ hubUrl: '/h', topic: '/t', token: 'x' }),
+    branches: vi.fn().mockResolvedValue({ branches: [], branchesLeft: 2 }),
+    createBranch: vi.fn(),
+    branchEvidence: vi.fn().mockResolvedValue(noEvidence),
+    inspectInBranch: vi.fn(),
     ...overrides,
   }
   const listen = vi.fn().mockReturnValue(() => {})
@@ -126,5 +130,47 @@ describe('game state', () => {
     await game.accuse('olena')
 
     expect(game.isClosed.value).toBe(true)
+  })
+  it('creates a branch, waits for the world and then inspects inside it', async () => {
+    const pending = { id: 'b1', personId: 'olena', locationId: 'library', time: '21:15', ready: false }
+    const branchSeen: Evidence = {
+      inspections: [{ locationId: 'workshop', hour: '21:00' }],
+      observations: [{ time: '21:15', locationId: 'workshop', personId: 'matvii', activity: null }],
+    }
+    const { api, game, listen } = setup({
+      createBranch: vi.fn().mockResolvedValue({ branches: [pending], branchesLeft: 1 }),
+      inspectInBranch: vi.fn().mockResolvedValue(branchSeen),
+    })
+    await game.start()
+
+    await game.intervene({ personId: 'olena', locationId: 'library', time: '21:15' })
+    expect(game.branches.value).toEqual([pending])
+    expect(game.branchesLeft.value).toBe(1)
+
+    api.branches.mockResolvedValue({ branches: [{ ...pending, ready: true }], branchesLeft: 1 })
+    const onData = listen.mock.calls[0]?.[1] as (data: string) => void
+    onData('{"type":"branch.ready","branchId":"b1"}')
+    await vi.waitFor(() => expect(game.branches.value[0]?.ready).toBe(true))
+
+    api.branchEvidence.mockResolvedValue(branchSeen) // сервер уже знає про огляд
+    game.activeBranchId.value = 'b1'
+    game.selectedLocation.value = 'workshop'
+    game.selectedHour.value = '21:00'
+    await game.inspect()
+
+    expect(api.inspectInBranch).toHaveBeenCalledWith('c1', 'b1', 'workshop', '21:00')
+    expect(game.currentEvidence.value).toEqual(branchSeen)
+    expect(game.evidence.value).toEqual(noEvidence)
+  })
+
+  it('forgets branches when a new case starts', async () => {
+    const { game } = setup({ branches: vi.fn().mockResolvedValue({ branches: [{ id: 'b1', personId: 'olena', locationId: 'library', time: '21:15', ready: true }], branchesLeft: 1 }) })
+    await game.start()
+    game.activeBranchId.value = 'b1'
+
+    game.leave()
+
+    expect(game.branches.value).toEqual([])
+    expect(game.activeBranchId.value).toBeNull()
   })
 })

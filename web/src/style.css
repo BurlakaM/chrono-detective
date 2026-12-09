@@ -217,3 +217,28 @@ input:not([type]) {
     animation-duration: 3s;
   }
 }
+
+.timelines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.timelines button {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px;
+}
+.timelines button.on {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.branch-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgb(120 90 220 / 0.15);
+  border: 1px solid rgb(120 90 220 / 0.6);
+  font-size: 0.9rem;
+}

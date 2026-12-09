@@ -38,6 +38,20 @@ try {
     if ($null -eq $testimony) { throw 'Witness did not answer.' }
     "olena says: $($testimony.reply) [mood $($testimony.mood), degraded $($testimony.degraded), facts $(@($testimony.revealedFacts).Count)]"
 
+    # Time branch: divert petro (who never goes there) to the workshop at 20:00, wait for world, look at the same hour in both histories.
+    $branches = Invoke-Api Post "/api/v1/cases/$($case.id)/branches" @{ personId = 'petro'; locationId = 'workshop'; time = '20:00' }
+    $branch = @($branches.branches)[0]
+    for ($i = 0; $i -lt 40 -and -not $branch.ready; $i++) {
+        Start-Sleep -Milliseconds 500
+        $branch = @((Invoke-Api Get "/api/v1/cases/$($case.id)/branches").branches)[0]
+    }
+    if (-not $branch.ready) { throw 'Branch was not recorded.' }
+    $alt = Invoke-Api Post "/api/v1/cases/$($case.id)/branches/$($branch.id)/inspections" @{ locationId = 'workshop'; hour = '20:00' }
+    $main = Invoke-Api Post "/api/v1/cases/$($case.id)/inspections" @{ locationId = 'workshop'; hour = '20:00' }
+    "branch workshop 20:00: $(@($alt.observations).Count) observation(s); main: $(@($main.observations).Count)"
+    if (@($alt.observations | Where-Object { $_.personId -eq 'petro' }).Count -eq 0) { throw 'Petro is not in the workshop in the branch.' }
+    if (@($main.observations | Where-Object { $_.personId -eq 'petro' }).Count -ne 0) { throw 'The main history was changed.' }
+
     $verdict = Invoke-Api Post "/api/v1/cases/$($case.id)/accusation" @{ personId = 'ivanna' }
     "accused ivanna: $($verdict.status)"
     if (@('solved', 'failed') -notcontains $verdict.status) { throw 'No verdict.' }

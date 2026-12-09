@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Investigation\Application\Command;
 
+use App\Investigation\Domain\Branches;
 use App\Investigation\Domain\CaseFiles;
 use App\Investigation\Domain\Inspections;
 use App\Investigation\Domain\InvestigationRepository;
 use App\Investigation\Domain\RuleViolation;
+use App\Investigation\Domain\UnknownSubject;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler(bus: 'command.bus')]
@@ -17,6 +19,7 @@ final readonly class InspectLocationHandler
         private InvestigationRepository $investigations,
         private CaseFiles $caseFiles,
         private Inspections $inspections,
+        private Branches $branches,
     ) {
     }
 
@@ -27,10 +30,17 @@ final readonly class InspectLocationHandler
         $file = $this->caseFiles->find($command->caseId) ?? throw RuleViolation::notReady();
         $file->assertCanInspect($command->locationId, $command->hour);
 
-        $seen = $this->inspections->has($command->caseId, $command->locationId, $command->hour);
+        // Гілка має власні огляди, але бюджет оглядів спільний зі справою.
+        $subjectId = $command->caseId;
+        if ($command->branchId !== null) {
+            $branch = $this->branches->find($command->caseId, $command->branchId);
+            $subjectId = $branch?->ready === true ? $branch->id : throw UnknownSubject::branch($command->branchId);
+        }
+
+        $seen = $this->inspections->has($subjectId, $command->locationId, $command->hour);
         $investigation->inspect($seen);
         if (!$seen) {
-            $this->inspections->add($command->caseId, $command->locationId, $command->hour);
+            $this->inspections->add($subjectId, $command->locationId, $command->hour);
             $this->investigations->save($investigation);
         }
     }

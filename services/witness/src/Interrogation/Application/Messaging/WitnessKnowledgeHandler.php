@@ -23,8 +23,8 @@ final readonly class WitnessKnowledgeHandler
 
     public function __invoke(IntegrationMessage $message): void
     {
-        if ($message->type === 'world.case_recorded.v1') {
-            return; // це повідомлення призначене для game; черга спільна
+        if (\in_array($message->type, ['world.case_recorded.v1', 'world.branch_recorded.v1'], true)) {
+            return; // ці повідомлення призначені для game; черга спільна
         }
         if ($message->type !== self::TYPE) {
             throw new \UnexpectedValueException(\sprintf('Unexpected message type "%s".', $message->type));

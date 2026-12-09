@@ -1,4 +1,4 @@
-import type { CaseView, Evidence, Subscription, Testimony } from './types'
+import type { BranchesView, CaseView, Evidence, Intervention, Subscription, Testimony } from './types'
 
 /** Помилка API у форматі application/problem+json. */
 export class ApiError extends Error {
@@ -59,6 +59,22 @@ export class GameApi {
 
   inspect(id: string, locationId: string, hour: string): Promise<Evidence> {
     return this.send('POST', `/api/v1/cases/${id}/inspections`, { locationId, hour })
+  }
+
+  branches(id: string): Promise<BranchesView> {
+    return this.send('GET', `/api/v1/cases/${id}/branches`)
+  }
+
+  createBranch(id: string, intervention: Intervention): Promise<BranchesView> {
+    return this.send('POST', `/api/v1/cases/${id}/branches`, intervention)
+  }
+
+  branchEvidence(id: string, branchId: string): Promise<Evidence> {
+    return this.send('GET', `/api/v1/cases/${id}/branches/${branchId}/evidence`)
+  }
+
+  inspectInBranch(id: string, branchId: string, locationId: string, hour: string): Promise<Evidence> {
+    return this.send('POST', `/api/v1/cases/${id}/branches/${branchId}/inspections`, { locationId, hour })
   }
 
   ask(id: string, personId: string, question: string): Promise<Testimony> {

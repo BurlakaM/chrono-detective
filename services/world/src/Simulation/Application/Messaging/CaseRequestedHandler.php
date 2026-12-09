@@ -34,6 +34,9 @@ final readonly class CaseRequestedHandler
 
     public function __invoke(IntegrationMessage $message): void
     {
+        if ($message->type === InterventionRequestedHandler::REQUESTED) {
+            return; // це повідомлення для гілок; черга гри спільна
+        }
         if ($message->type !== self::REQUESTED) {
             throw new \UnexpectedValueException(\sprintf('Unexpected message type "%s".', $message->type));
         }
