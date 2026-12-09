@@ -14,6 +14,7 @@ final readonly class IntegrationMessage
         public string $cellId,
         public string $caseId,
         public array $payload,
+        public ?string $traceId = null,
     ) {
     }
 }

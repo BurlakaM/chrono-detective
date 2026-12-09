@@ -23,6 +23,8 @@
 | гра в браузері | http://127.0.0.1:8080 |
 | API (через Traefik) | http://127.0.0.1:8080/health |
 | RabbitMQ UI | http://127.0.0.1:15672 (chrono / chrono_dev) |
+| Grafana (дашборд «ChronoDetective: огляд») | http://127.0.0.1:3300 (admin / chrono_dev) |
+| Prometheus | http://127.0.0.1:9090 |
 | PostgreSQL | 127.0.0.1:5432 |
 
 Пройти одну справу через HTTP на запущеному стеку:
@@ -67,6 +69,18 @@ Traefik віддає `/api` і Mercure з `game`, решту з Vite (`web/`, Vu
 ```powershell
 docker compose run --rm --no-deps web sh -c "npm ci && npm run ci"
 ```
+
+## Спостереження
+
+Кожна відповідь API має заголовок `X-Trace-Id`; той самий id стоїть у логах `game`, `world` і `witness` (рядки `[trace <id>]`), бо він іде
+через `outbox` і RabbitMQ. Клієнт може передати власний `traceparent`. Весь шлях запиту:
+
+```powershell
+.\dev.ps1 trace -TraceId 4bf92f3577b34da6a3ce929d0e0e4736
+```
+
+У Grafana є дашборд: запити й латентність HTTP за сервісами, довжина черг RabbitMQ, токени, виклики й час відповіді LLM.
+Метрики збирає Prometheus лише всередині мережі compose. Деталі й обмеження в [ADR 0003](docs/adr/0003-observability.md).
 
 ## Свідки й LLM
 

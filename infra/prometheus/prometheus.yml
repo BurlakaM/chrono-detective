@@ -1,0 +1,26 @@
+# Збирає метрики лише всередині мережі compose. Назовні Prometheus не відкритий.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # HTTP: латентність і кількість запитів із вбудованого модуля Caddy (FrankenPHP).
+  - job_name: http
+    metrics_path: /metrics
+    static_configs:
+      - { targets: ['world:8000'], labels: { service: world } }
+      - { targets: ['game:8000'], labels: { service: game } }
+      - { targets: ['witness:8000'], labels: { service: witness } }
+
+  # Черги: вбудований плагін rabbitmq_prometheus.
+  - job_name: rabbitmq
+    metrics_path: /metrics/detailed
+    params:
+      family: [queue_coarse_metrics]
+    static_configs:
+      - targets: ['rabbitmq:15692']
+
+  # Виклики LLM і токени: рахує сам witness.
+  - job_name: llm
+    metrics_path: /internal/metrics
+    static_configs:
+      - targets: ['witness:8000']

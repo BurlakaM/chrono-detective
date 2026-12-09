@@ -9,8 +9,10 @@ use App\Llm\Domain\CompletionResult;
 use App\Llm\Domain\InvalidModelOutput;
 use App\Llm\Domain\LanguageModel;
 use App\Llm\Domain\LanguageModelUnavailable;
+use App\Llm\Domain\UsageMeter;
 use App\Llm\Infrastructure\FakeLanguageModel;
 use App\Llm\Infrastructure\LoggingLanguageModel;
+use App\Llm\Infrastructure\MeteredLanguageModel;
 use App\Llm\Infrastructure\RateLimitedLanguageModel;
 use App\Llm\Infrastructure\RetryingLanguageModel;
 use App\Llm\Infrastructure\ValidatingLanguageModel;
@@ -130,6 +132,43 @@ final class DecoratorsTest extends TestCase
         self::assertCount(1, $logger->lines);
         self::assertStringContainsString('inputTokens', $logger->lines[0]);
         self::assertStringNotContainsString('Кого ти бачила', $logger->lines[0]);
+    }
+
+    public function test_metered_model_counts_successes_and_failures_and_still_throws(): void
+    {
+        $meter = new class implements UsageMeter {
+            /** @var list<array{string, string, bool, int, int}> */
+            public array $calls = [];
+
+            public function record(string $tier, string $model, bool $succeeded, int $inputTokens, int $outputTokens, int $milliseconds): void
+            {
+                $this->calls[] = [$tier, $model, $succeeded, $inputTokens, $outputTokens];
+            }
+
+            /** @return list<\App\Llm\Domain\UsageRow> */
+            public function snapshot(): array
+            {
+                return [];
+            }
+        };
+
+        (new MeteredLanguageModel(new FakeLanguageModel(), $meter))->complete($this->request(null));
+        $failing = new class implements LanguageModel {
+            public function complete(CompletionRequest $request): CompletionResult
+            {
+                throw LanguageModelUnavailable::rateLimited(1);
+            }
+        };
+        try {
+            (new MeteredLanguageModel($failing, $meter))->complete($this->request(null));
+            self::fail('The failure was swallowed.');
+        } catch (LanguageModelUnavailable) {
+        }
+
+        self::assertCount(2, $meter->calls);
+        self::assertSame(['fake', true], [$meter->calls[0][1], $meter->calls[0][2]]);
+        self::assertSame('unknown', $meter->calls[1][1]);
+        self::assertFalse($meter->calls[1][2]);
     }
 
     /** @param \Closure(): string $content */

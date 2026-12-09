@@ -90,6 +90,33 @@ final class MessagingTest extends WebTestCase
         self::assertStringNotContainsString('crimeCommitted', $json);
     }
 
+    public function test_messages_born_from_a_request_keep_its_trace(): void
+    {
+        $trace = '4bf92f3577b34da6a3ce929d0e0e4736';
+        $bus = self::getContainer()->get('event.bus');
+        self::assertInstanceOf(MessageBusInterface::class, $bus);
+        $bus->dispatch(new IntegrationMessage(
+            '0199a000-0000-7000-8000-00000000000a',
+            'game.case_requested.v1',
+            'cell-a',
+            self::CASE_ID,
+            $this->contract('game.case_requested.v1'),
+            $trace,
+        ));
+
+        self::assertSame(2, $this->scalar("SELECT count(*) FROM outbox WHERE trace_id = '".$trace."'"));
+
+        $transport = new InMemoryTransport();
+        (new OutboxRelay($this->connection, $transport, new NullLogger()))->relayBatch();
+        $sent = $transport->getSent()[0]->getMessage();
+        self::assertInstanceOf(IntegrationMessage::class, $sent);
+        self::assertSame($trace, $sent->traceId);
+
+        $serializer = new IntegrationSerializer();
+        $decoded = $serializer->decode($serializer->encode(new Envelope($sent)))->getMessage();
+        self::assertEquals($sent, $decoded);
+    }
+
     public function test_relay_marks_a_message_only_after_it_was_sent(): void
     {
         $this->consumeCaseRequest();

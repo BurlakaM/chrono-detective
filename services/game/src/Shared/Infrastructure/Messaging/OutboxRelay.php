@@ -30,7 +30,7 @@ final readonly class OutboxRelay
     {
         return $this->connection->transactional(function () use ($limit): int {
             $rows = $this->connection->fetchAllAssociative(
-                'SELECT id, message_id, type, cell_id, case_id, payload FROM outbox
+                'SELECT id, message_id, type, cell_id, case_id, payload, trace_id FROM outbox
                  WHERE published_at IS NULL ORDER BY id LIMIT '.$limit.' FOR UPDATE SKIP LOCKED',
             );
 
@@ -63,12 +63,12 @@ final readonly class OutboxRelay
     /** @param array<string, mixed> $row */
     private function toMessage(array $row): IntegrationMessage
     {
-        ['message_id' => $id, 'type' => $type, 'cell_id' => $cell, 'case_id' => $case, 'payload' => $json] = $row;
+        ['message_id' => $id, 'type' => $type, 'cell_id' => $cell, 'case_id' => $case, 'payload' => $json, 'trace_id' => $traceId] = $row;
         if (!\is_string($id) || !\is_string($type) || !\is_string($cell) || !\is_string($case) || !\is_string($json)) {
             throw new \UnexpectedValueException('Corrupted outbox row.');
         }
         $payload = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
 
-        return new IntegrationMessage($id, $type, $cell, $case, \is_array($payload) ? $payload : []);
+        return new IntegrationMessage($id, $type, $cell, $case, \is_array($payload) ? $payload : [], \is_string($traceId) ? $traceId : null);
     }
 }

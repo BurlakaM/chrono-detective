@@ -11,7 +11,8 @@ function Invoke-Api($Method, $Path, $Body) {
 try {
     $script:headers = @{}
     $player = Invoke-Api Post '/api/v1/players'
-    $script:headers = @{ Authorization = "Bearer $($player.token)" }
+    $trace = -join ((1..32) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+    $script:headers = @{ Authorization = "Bearer $($player.token)"; traceparent = "00-$trace-00f067aa0ba902b7-01" }
 
     $case = Invoke-Api Post '/api/v1/cases'
     "case $($case.id): $($case.status)"
@@ -22,6 +23,13 @@ try {
     }
     if ($case.status -ne 'open') { throw "Case did not open, status: $($case.status)" }
     "open after world answered; trace found: $([bool]$case.caseFile.trace)"
+
+    # One trace id must be visible in every service the request touched: game -> RabbitMQ -> world -> RabbitMQ -> game.
+    $logs = docker compose --project-directory (Split-Path $PSScriptRoot) logs --no-color game-consumer world-consumer 2>&1 | Out-String
+    foreach ($worker in 'world-consumer', 'game-consumer') {
+        if ($logs -notmatch "(?m)^$worker-1\s+\|.*$trace") { throw "Trace $trace is missing in $worker logs." }
+    }
+    "trace $trace seen in world and game consumers"
 
     $evidence = Invoke-Api Post "/api/v1/cases/$($case.id)/inspections" @{ locationId = 'library'; hour = '17:00' }
     "inspected library 17:00: $(@($evidence.observations).Count) observation(s)"

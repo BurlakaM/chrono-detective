@@ -165,6 +165,24 @@ final class CasePlaythroughTest extends WebTestCase
         self::assertSame(0, $this->scalar('SELECT count(*) FROM branches'));
     }
 
+    public function test_the_trace_of_a_request_reaches_the_outbox_and_the_response(): void
+    {
+        $token = $this->register();
+        $trace = '4bf92f3577b34da6a3ce929d0e0e4736';
+
+        $this->client->jsonRequest('POST', '/api/v1/cases', [], ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'HTTP_TRACEPARENT' => '00-'.$trace.'-00f067aa0ba902b7-01']);
+        self::assertResponseHeaderSame('X-Trace-Id', $trace);
+
+        $stored = $this->connection->fetchOne("SELECT trace_id FROM outbox WHERE type = 'game.case_requested.v1'");
+        self::assertIsString($stored);
+        self::assertSame($trace, $stored);
+
+        $this->call('POST', '/api/v1/cases', $token);
+        $own = $this->client->getResponse()->headers->get('X-Trace-Id');
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', (string) $own);
+        self::assertNotSame($trace, $own);
+    }
+
     public function test_nobody_can_be_questioned_before_the_case_file_arrives(): void
     {
         $token = $this->register();

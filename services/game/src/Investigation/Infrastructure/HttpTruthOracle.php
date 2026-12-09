@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Investigation\Infrastructure;
 
 use App\Investigation\Domain\TruthOracle;
+use App\Shared\Infrastructure\Tracing\TraceContext;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -14,6 +15,7 @@ final readonly class HttpTruthOracle implements TruthOracle
 {
     public function __construct(
         private HttpClientInterface $httpClient,
+        private TraceContext $trace,
         #[Autowire(env: 'WORLD_URL')]
         private string $worldUrl,
     ) {
@@ -21,8 +23,9 @@ final readonly class HttpTruthOracle implements TruthOracle
 
     public function isCulprit(string $caseId, string $personId): bool
     {
-        // Короткий таймаут: на час запиту тримаємо блокування рядка.
+        // Таймаут обмежений: на час запиту тримаємо блокування рядка.
         $response = $this->httpClient->request('POST', $this->worldUrl.'/internal/cases/'.$caseId.'/accusation', [
+            'headers' => ['traceparent' => $this->trace->traceparent()],
             'json' => ['personId' => $personId],
             'timeout' => 10,
             'max_duration' => 5,

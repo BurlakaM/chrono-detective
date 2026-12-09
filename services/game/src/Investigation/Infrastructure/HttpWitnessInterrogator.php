@@ -9,6 +9,7 @@ use App\Investigation\Domain\WitnessAnswer;
 use App\Investigation\Domain\WitnessInterrogator;
 use App\Shared\Domain\InvalidPayload;
 use App\Shared\Domain\Payload;
+use App\Shared\Infrastructure\Tracing\TraceContext;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
@@ -19,6 +20,7 @@ final readonly class HttpWitnessInterrogator implements WitnessInterrogator
 {
     public function __construct(
         private HttpClientInterface $httpClient,
+        private TraceContext $trace,
         #[Autowire(env: 'WITNESS_URL')]
         private string $witnessUrl,
     ) {
@@ -29,6 +31,7 @@ final readonly class HttpWitnessInterrogator implements WitnessInterrogator
         try {
             // Модель може відповідати довго, а ще можливі повтори: таймаут більший, ніж у world.
             $data = $this->httpClient->request('POST', \sprintf('%s/internal/cases/%s/witnesses/%s/questions', $this->witnessUrl, $caseId, $personId), [
+                'headers' => ['traceparent' => $this->trace->traceparent()],
                 'json' => ['question' => $question],
                 'timeout' => 40,
                 'max_duration' => 45,

@@ -31,6 +31,7 @@ final readonly class IntegrationSerializer implements SerializerInterface
                 $body->string('cellId'),
                 $body->string('caseId'),
                 $body->raw('payload'),
+                $body->optionalString('traceId'),
             );
         } catch (\JsonException|InvalidPayload $e) {
             throw new MessageDecodingFailedException($e->getMessage(), previous: $e);
@@ -56,6 +57,7 @@ final readonly class IntegrationSerializer implements SerializerInterface
                 'cellId' => $message->cellId,
                 'caseId' => $message->caseId,
                 'payload' => $message->payload,
+                'traceId' => $message->traceId,
             ], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE),
             'headers' => [
                 'Content-Type' => 'application/json',

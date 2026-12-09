@@ -5,6 +5,14 @@ x-world: &world
   restart: unless-stopped
   volumes: ["./services/world:/app", "world_var:/app/var", "./contracts:/contracts:ro"]
   environment:
+    CADDY_GLOBAL_OPTIONS: |
+      servers {
+        metrics
+      }
+    CADDY_SERVER_EXTRA_DIRECTIVES: |
+      handle /metrics {
+        metrics
+      }
     CELL_ID: ${CELL_ID:-cell-a}
     DATABASE_URL: postgresql://world:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/world?serverVersion=18&charset=utf8
     MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
@@ -14,6 +22,14 @@ x-game: &game
   restart: unless-stopped
   volumes: ["./services/game:/app", "game_var:/app/var", "./contracts:/contracts:ro", "./infra/docker/game/Caddyfile:/etc/frankenphp/Caddyfile:ro"]
   environment:
+    CADDY_GLOBAL_OPTIONS: |
+      servers {
+        metrics
+      }
+    CADDY_SERVER_EXTRA_DIRECTIVES: |
+      handle /metrics {
+        metrics
+      }
     CELL_ID: ${CELL_ID:-cell-a}
     DATABASE_URL: postgresql://game:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/game?serverVersion=18&charset=utf8
     MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
@@ -38,6 +54,14 @@ x-witness: &witness
     DATABASE_URL: postgresql://witness:${SERVICE_DB_PASSWORD:-chrono_dev}@postgres:5432/witness?serverVersion=18&charset=utf8
     MESSENGER_TRANSPORT_DSN: amqp://${RABBITMQ_USER:-chrono}:${RABBITMQ_PASSWORD:-chrono_dev}@rabbitmq:5672/%2f
     REDIS_URL: redis://redis:6379
+    CADDY_GLOBAL_OPTIONS: |
+      servers {
+        metrics
+      }
+    CADDY_SERVER_EXTRA_DIRECTIVES: |
+      handle /metrics {
+        metrics
+      }
 
 # Воркери: той самий образ і код, інша команда, без HTTP-перевірки.
 x-worker: &worker
@@ -60,7 +84,7 @@ services:
 
   world-consumer:
     <<: [*worker, *world]
-    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
+    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600", "-vv"]
 
   game:
     <<: *game
@@ -74,7 +98,7 @@ services:
 
   game-consumer:
     <<: [*worker, *game]
-    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
+    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600", "-vv"]
 
   witness:
     <<: *witness
@@ -85,7 +109,36 @@ services:
 
   witness-consumer:
     <<: [*worker, *witness]
-    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600"]
+    command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600", "-vv"]
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    volumes: ["./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "prometheus_data:/prometheus"]
+    ports: ["127.0.0.1:9090:9090"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
+      interval: 5s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-chrono_dev}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports: ["127.0.0.1:3300:3000"]
+    depends_on:
+      prometheus: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      retries: 30
 
   web:
     image: node:22.12-alpine
@@ -151,6 +204,8 @@ volumes:
   world_var:
   witness_var:
   web_node_modules:
+  prometheus_data:
+  grafana_data:
   game_var:
   postgres_data:
   rabbitmq_data:

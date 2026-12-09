@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Llm\Infrastructure;
 
 use App\Llm\Domain\LanguageModel;
+use App\Llm\Domain\UsageMeter;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -15,6 +16,7 @@ final readonly class LanguageModelFactory
     public function __construct(
         private HttpClientInterface $http,
         private LoggerInterface $logger,
+        private UsageMeter $usage,
         private RateLimiterFactory $limiter,
         private string $provider,
         private string $baseUrl,
@@ -29,7 +31,7 @@ final readonly class LanguageModelFactory
     public function create(): LanguageModel
     {
         if ($this->provider === 'fake') {
-            return new FakeLanguageModel();
+            return new MeteredLanguageModel(new FakeLanguageModel(), $this->usage);
         }
 
         $model = match ($this->provider) {
@@ -45,14 +47,17 @@ final readonly class LanguageModelFactory
             default => throw new \InvalidArgumentException(\sprintf('Unknown LLM_PROVIDER "%s".', $this->provider)),
         };
 
-        // Зовнішній шар виконується першим: лог бачить підсумок, ліміт стоїть перед кожною спробою.
-        return new LoggingLanguageModel(
-            new ValidatingLanguageModel(
-                new RetryingLanguageModel(
-                    new RateLimitedLanguageModel($model, $this->limiter->create('llm')),
+        // Зовнішній шар виконується першим: лічильник і лог бачать підсумок, ліміт стоїть перед кожною спробою.
+        return new MeteredLanguageModel(
+            new LoggingLanguageModel(
+                new ValidatingLanguageModel(
+                    new RetryingLanguageModel(
+                        new RateLimitedLanguageModel($model, $this->limiter->create('llm')),
+                    ),
                 ),
+                $this->logger,
             ),
-            $this->logger,
+            $this->usage,
         );
     }
 }

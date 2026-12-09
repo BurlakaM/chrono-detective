@@ -8,6 +8,7 @@ messenger:
         query.bus: ~
         event.bus:
             middleware:
+                - App\Shared\Infrastructure\Tracing\TraceMessageMiddleware
                 - App\Shared\Infrastructure\Messenger\TransactionMiddleware
 
     transports:
