@@ -47,7 +47,7 @@ watch(
 
 const name = (id: string): string => props.people.find((p) => p.id === id)?.name.split(',')[0] ?? id
 const place = (id: string): string => props.locations.find((l) => l.id === id)?.name ?? id
-const label = (b: Branch, index: number): string => `Гілка ${index + 1}: ${name(b.personId)} → ${place(b.locationId)}, ${b.time}`
+const label = (b: Branch, index: number): string => `Branch ${index + 1}: ${name(b.personId)} → ${place(b.locationId)}, ${b.time}`
 const activeBranch = computed(() => props.branches.find((b) => b.id === props.activeId) ?? null)
 const differences = computed(() => {
   const id = props.activeId
@@ -65,40 +65,40 @@ function submit(): void {
 <template>
   <div class="branches">
     <p class="intro">
-      Утрутьтеся в минуле: відведіть людину в інше місце в обраний момент. Світ проживе альтернативну добу, а основна
-      історія не зміниться. Гілок лишилось: <strong>{{ branchesLeft }}</strong>.
+      Change the past: send a person to another place at a chosen moment. The world will live through an alternative day,
+      and the main timeline will not change. Branches left: <strong>{{ branchesLeft }}</strong>.
     </p>
 
     <form v-if="branchesLeft > 0" class="form" @submit.prevent="submit">
-      <label>Кого
+      <label>Who
         <select v-model="personId" required>
-          <option value="" disabled>оберіть</option>
+          <option value="" disabled>choose</option>
           <option v-for="p in candidates" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
       </label>
-      <label>Куди
+      <label>Where
         <select v-model="locationId" required>
-          <option value="" disabled>оберіть</option>
+          <option value="" disabled>choose</option>
           <option v-for="l in locations" :key="l.id" :value="l.id">{{ l.name }}</option>
         </select>
       </label>
-      <label>Коли
+      <label>When
         <span class="when">
-          <select v-model="hour" aria-label="Година" required>
-            <option value="" disabled>година</option>
+          <select v-model="hour" aria-label="Hour" required>
+            <option value="" disabled>hour</option>
             <option v-for="h in selectableHours" :key="h" :value="h">{{ h.slice(0, 2) }}</option>
           </select>
-          <select v-model="minute" aria-label="Хвилини">
+          <select v-model="minute" aria-label="Minutes">
             <option v-for="m in MINUTES" :key="m" :value="m">:{{ m }}</option>
           </select>
         </span>
       </label>
-      <button class="primary" type="submit" :disabled="!valid || busy">Створити гілку о {{ valid ? time : '…' }}</button>
-      <small v-if="hour !== '' && !valid && personId !== ''">Момент має бути після {{ start }} і не пізніше злочину ({{ crimeTime }}).</small>
+      <button class="primary" type="submit" :disabled="!valid || busy">Create a branch at {{ valid ? time : '…' }}</button>
+      <small v-if="hour !== '' && !valid && personId !== ''">The moment must be after {{ start }} and no later than the crime ({{ crimeTime }}).</small>
     </form>
 
     <div class="list" role="list">
-      <button :class="{ on: activeId === null }" @click="emit('show', null)">Основна історія</button>
+      <button :class="{ on: activeId === null }" @click="emit('show', null)">Main timeline</button>
       <button
         v-for="(b, i) in branches"
         :key="b.id"
@@ -106,30 +106,30 @@ function submit(): void {
         :disabled="!b.ready"
         @click="emit('show', b.id)"
       >
-        {{ label(b, i) }}<em v-if="!b.ready"> · світ рахує…</em>
+        {{ label(b, i) }}<em v-if="!b.ready"> · the world is computing…</em>
       </button>
     </div>
 
     <section v-if="activeBranch" class="compare">
-      <h4>Чим гілка відрізняється від основної</h4>
+      <h4>How the branch differs from the main timeline</h4>
       <p v-if="differences.length === 0" class="empty">
-        Поки різниці не видно. Огляньте ті самі місця й години в обох історіях: перемикайте історію вище й оглядайте.
+        No differences yet. Inspect the same places and hours in both timelines: switch the timeline above and inspect.
       </p>
       <article v-for="d in differences" :key="`${d.locationId}-${d.hour}`">
         <h5>{{ place(d.locationId) }}, {{ d.hour }}</h5>
         <p v-if="d.missing" class="empty">
-          {{ d.missing === 'main' ? 'В основній історії' : 'У гілці' }} цю годину ще не оглянуто.
+          This hour has not been inspected {{ d.missing === 'main' ? 'in the main timeline' : 'in the branch' }} yet.
         </p>
         <div v-else class="cols">
           <ul class="main">
-            <li class="head">Основна</li>
+            <li class="head">Main</li>
             <li v-for="o in d.onlyMain" :key="line(o)" class="gone">{{ line(o) }}</li>
-            <li v-if="d.onlyMain.length === 0" class="none">нічого особливого</li>
+            <li v-if="d.onlyMain.length === 0" class="none">nothing notable</li>
           </ul>
           <ul class="alt">
-            <li class="head">Гілка</li>
+            <li class="head">Branch</li>
             <li v-for="o in d.onlyBranch" :key="line(o)" class="new">{{ line(o) }}</li>
-            <li v-if="d.onlyBranch.length === 0" class="none">нічого особливого</li>
+            <li v-if="d.onlyBranch.length === 0" class="none">nothing notable</li>
           </ul>
         </div>
       </article>

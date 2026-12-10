@@ -14,11 +14,11 @@ export class ApiError extends Error {
 type Fetch = typeof fetch
 
 const STATUS_MESSAGES: Record<number, string> = {
-  401: 'Потрібно увійти знову.',
-  404: 'Такої справи чи людини немає.',
-  409: 'Зараз так не можна: справа ще готується або вже закрита.',
-  422: 'Некоректний запит.',
-  503: 'Сервіс тимчасово недоступний, спробуйте ще раз.',
+  401: 'You need to sign in again.',
+  404: 'There is no such case or person.',
+  409: 'Not possible now: the case is still being prepared or already closed.',
+  422: 'Invalid request.',
+  503: 'The service is temporarily unavailable, please try again.',
 }
 
 async function toError(response: Response): Promise<ApiError> {
@@ -31,7 +31,7 @@ async function toError(response: Response): Promise<ApiError> {
   } catch {
     // тіло не JSON: покажемо типове повідомлення
   }
-  return new ApiError(detail ?? STATUS_MESSAGES[response.status] ?? `Помилка ${response.status}`, response.status)
+  return new ApiError(detail ?? STATUS_MESSAGES[response.status] ?? `Error ${response.status}`, response.status)
 }
 
 export class GameApi {
@@ -99,7 +99,7 @@ export class GameApi {
     try {
       response = await this.doFetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) })
     } catch {
-      throw new ApiError('Немає зв’язку з сервером.', 0)
+      throw new ApiError('Cannot reach the server.', 0)
     }
     if (!response.ok) throw await toError(response)
     return (await response.json()) as T

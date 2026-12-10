@@ -9,10 +9,10 @@ const chosen = ref<string | null>(null)
 </script>
 
 <template>
-  <div class="backdrop" role="dialog" aria-modal="true" aria-label="Звинувачення" @keydown.esc="$emit('cancel')">
+  <div class="backdrop" role="dialog" aria-modal="true" aria-label="Accusation" @keydown.esc="$emit('cancel')">
     <div class="dialog">
-      <h3>Хто вбивця?</h3>
-      <p class="warn">Звинуватити можна лише раз. Після цього справу закрито.</p>
+      <h3>Who is the killer?</h3>
+      <p class="warn">You can accuse only once. After that the case is closed.</p>
       <div class="options">
         <label v-for="p in suspects" :key="p.id" :class="{ on: chosen === p.id }">
           <input v-model="chosen" type="radio" name="suspect" :value="p.id" />
@@ -20,9 +20,9 @@ const chosen = ref<string | null>(null)
         </label>
       </div>
       <div class="actions">
-        <button class="ghost" :disabled="busy" @click="$emit('cancel')">Ще подумаю</button>
+        <button class="ghost" :disabled="busy" @click="$emit('cancel')">Let me think</button>
         <button class="danger" :disabled="chosen === null || busy" @click="chosen && $emit('accuse', chosen)">
-          Звинуватити
+          Accuse
         </button>
       </div>
     </div>

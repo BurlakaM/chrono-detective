@@ -55,7 +55,7 @@ final readonly class CaseTimelineHandler
                 $event->activity,
             )),
             $event instanceof CrimeCommitted => new TimelineEntry($event->time->toString(), \sprintf(
-                'ЗЛОЧИН (%s): винуватець — %s, жертва — %s',
+                'CRIME (%s): culprit: %s, victim: %s',
                 $scenario->locationName($event->locationId),
                 $scenario->personName($event->culpritId),
                 $scenario->personName($event->victimId),

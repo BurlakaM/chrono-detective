@@ -32,7 +32,7 @@ final class MessagingTest extends WebTestCase
         $this->connection = $connection;
 
         self::assertStringEndsWith('_test', (string) $connection->getDatabase());
-        $connection->executeStatement('TRUNCATE events, outbox, inbox');
+        $connection->executeStatement('TRUNCATE events, outbox, inbox, branches');
     }
 
     public function test_redelivered_request_creates_one_case_and_one_record(): void

@@ -24,7 +24,7 @@ final readonly class LoggingLanguageModel implements LanguageModel
         try {
             $result = $this->inner->complete($request);
         } catch (LanguageModelUnavailable|InvalidModelOutput $e) {
-            $this->logger->warning('LLM call failed.', ['tier' => $request->tier->value, 'error' => $e->getMessage()]);
+            $this->logger->warning('LLM call failed: '.$e->getMessage(), ['tier' => $request->tier->value, 'error' => $e->getMessage()]);
 
             throw $e;
         }

@@ -9,13 +9,17 @@ use App\Simulation\Domain\GameTime;
 
 final readonly class Person
 {
-    /** @param list<RoutineSlot> $routine */
+    /**
+     * @param list<RoutineSlot>     $routine
+     * @param array<string, string> $evening locationId => що робить там у момент злочину
+     */
     private function __construct(
         public string $id,
         public string $name,
         public string $persona,
         public string $home,
         public array $routine,
+        public array $evening,
     ) {
     }
 
@@ -24,9 +28,10 @@ final readonly class Person
         return new self(
             $payload->string('id'),
             $payload->string('name'),
-            $payload->optionalString('persona') ?? 'Говорить просто і чесно.',
+            $payload->optionalString('persona') ?? 'Speaks plainly and honestly.',
             $payload->string('home'),
             array_map(RoutineSlot::fromPayload(...), $payload->objects('routine')),
+            $payload->optionalStringMap('evening'),
         );
     }
 
@@ -59,6 +64,7 @@ final readonly class Person
             'persona' => $this->persona,
             'home' => $this->home,
             'routine' => array_map(static fn (RoutineSlot $slot): array => $slot->toPayload(), $this->routine),
+            'evening' => $this->evening,
         ];
     }
 }

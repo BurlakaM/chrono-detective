@@ -1,194 +1,194 @@
 {
-    "scenarioId": "clockmaker",
-    "title": "Зупинений годинник",
-    "start": "08:00",
     "end": "24:00",
-    "locations": [
-        {
-            "id": "square",
-            "name": "Ринкова площа"
-        },
-        {
-            "id": "workshop",
-            "name": "Майстерня годинникаря"
-        },
-        {
-            "id": "pharmacy",
-            "name": "Аптека"
-        },
-        {
-            "id": "tavern",
-            "name": "Таверна «Сова»"
-        },
-        {
-            "id": "library",
-            "name": "Бібліотека"
-        },
-        {
-            "id": "houses",
-            "name": "Житловий квартал"
-        }
-    ],
+    "crime": {
+        "time": "21:15",
+        "trace": "a key with a brass tag is stuck in the door lock",
+        "victimId": "matvii",
+        "locationId": "workshop"
+    },
+    "start": "08:00",
+    "title": "The Stopped Clock",
     "people": [
         {
             "id": "matvii",
-            "name": "Матвій, годинникар"
+            "name": "Matvii, the clockmaker"
         },
         {
             "id": "olena",
-            "name": "Олена, аптекарка"
+            "name": "Olena, the pharmacist"
         },
         {
             "id": "taras",
-            "name": "Тарас, шинкар"
+            "name": "Taras, the innkeeper"
         },
         {
             "id": "ivanna",
-            "name": "Іванна, бібліотекарка"
+            "name": "Ivanna, the librarian"
         },
         {
             "id": "petro",
-            "name": "Петро, листоноша"
+            "name": "Petro, the postman"
         }
     ],
-    "crime": {
-        "victimId": "matvii",
-        "locationId": "workshop",
-        "time": "21:15",
-        "trace": "у замку дверей стирчить ключ із латунною биркою"
-    },
+    "locations": [
+        {
+            "id": "square",
+            "name": "Market Square"
+        },
+        {
+            "id": "workshop",
+            "name": "Clockmaker's Workshop"
+        },
+        {
+            "id": "pharmacy",
+            "name": "Pharmacy"
+        },
+        {
+            "id": "tavern",
+            "name": "The Owl Tavern"
+        },
+        {
+            "id": "library",
+            "name": "Library"
+        },
+        {
+            "id": "houses",
+            "name": "Residential Quarter"
+        }
+    ],
+    "scenarioId": "clockmaker",
     "observations": [
         {
             "time": "08:30",
-            "locationId": "pharmacy",
+            "activity": "opened the pharmacy",
             "personId": "olena",
-            "activity": "відчинила аптеку"
+            "locationId": "pharmacy"
         },
         {
             "time": "09:00",
-            "locationId": "workshop",
+            "activity": "wound the clocks in the window",
             "personId": "matvii",
-            "activity": "завів вітринні годинники"
+            "locationId": "workshop"
         },
         {
             "time": "09:00",
-            "locationId": "square",
+            "activity": "delivered letters",
             "personId": "petro",
-            "activity": "розносив листи"
+            "locationId": "square"
         },
         {
             "time": "09:30",
-            "locationId": "library",
+            "activity": "sorted the town council archive",
             "personId": "ivanna",
-            "activity": "розбирала архів міської ради"
+            "locationId": "library"
         },
         {
             "time": "10:00",
-            "locationId": "square",
+            "activity": "haggled over a barrel of cider",
             "personId": "taras",
-            "activity": "торгувався за бочку сидру"
+            "locationId": "square"
         },
         {
             "time": "12:00",
-            "locationId": "tavern",
+            "activity": "counted IOUs",
             "personId": "taras",
-            "activity": "рахував боргові розписки"
+            "locationId": "tavern"
         },
         {
             "time": "12:00",
-            "locationId": "pharmacy",
+            "activity": "dropped off a parcel",
             "personId": "petro",
-            "activity": "віддав посилку"
+            "locationId": "pharmacy"
         },
         {
             "time": "13:00",
-            "locationId": "tavern",
+            "activity": "argued with someone about a debt",
             "personId": "matvii",
-            "activity": "посперечався з кимось про борг"
+            "locationId": "tavern"
         },
         {
             "time": "13:00",
-            "locationId": "square",
+            "activity": "bought bread",
             "personId": "olena",
-            "activity": "купила хліб"
+            "locationId": "square"
         },
         {
             "time": "14:00",
-            "locationId": "workshop",
+            "activity": "repaired the tower mechanism",
             "personId": "matvii",
-            "activity": "лагодив баштовий механізм"
+            "locationId": "workshop"
         },
         {
             "time": "15:00",
-            "locationId": "library",
+            "activity": "discussed something quietly by the window",
             "personId": "ivanna",
-            "activity": "щось тихо обговорювала біля вікна"
+            "locationId": "library"
         },
         {
             "time": "16:00",
-            "locationId": "square",
+            "activity": "lost an envelope with no address",
             "personId": "petro",
-            "activity": "загубив конверт без адреси"
+            "locationId": "square"
         },
         {
             "time": "17:00",
-            "locationId": "library",
+            "activity": "took a key with a brass tag from the archive",
             "personId": "ivanna",
-            "activity": "винесла з архіву ключ із латунною биркою"
+            "locationId": "library"
         },
         {
             "time": "18:00",
-            "locationId": "library",
+            "activity": "was lost in tense thought",
             "personId": "olena",
-            "activity": "про щось напружено думала"
+            "locationId": "library"
         },
         {
             "time": "19:00",
-            "locationId": "library",
+            "activity": "said a guest was expected in the evening",
             "personId": "matvii",
-            "activity": "сказав, що ввечері чекає на гостя"
+            "locationId": "library"
         },
         {
             "time": "19:30",
-            "locationId": "library",
+            "activity": "put out the spare lamps",
             "personId": "ivanna",
-            "activity": "гасила зайві лампи"
+            "locationId": "library"
         },
         {
             "time": "20:00",
-            "locationId": "library",
+            "activity": "ordered tea",
             "personId": "olena",
-            "activity": "замовила чай"
+            "locationId": "library"
         },
         {
             "time": "20:30",
-            "locationId": "square",
+            "activity": "stepped out for some air",
             "personId": "taras",
-            "activity": "вийшов подихати"
+            "locationId": "square"
         },
         {
             "time": "21:00",
-            "locationId": "tavern",
+            "activity": "passed on gossip",
             "personId": "petro",
-            "activity": "розповідав чутки"
+            "locationId": "tavern"
         },
         {
             "time": "22:00",
-            "locationId": "tavern",
+            "activity": "hurried through the rain",
             "personId": "ivanna",
-            "activity": "поспішала під дощем"
+            "locationId": "tavern"
         },
         {
             "time": "23:00",
-            "locationId": "houses",
+            "activity": null,
             "personId": "olena",
-            "activity": null
+            "locationId": "houses"
         },
         {
             "time": "23:00",
-            "locationId": "tavern",
+            "activity": "closed the tavern",
             "personId": "taras",
-            "activity": "зачинив таверну"
+            "locationId": "tavern"
         }
     ]
 }

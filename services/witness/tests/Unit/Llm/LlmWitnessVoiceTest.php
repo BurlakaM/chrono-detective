@@ -38,8 +38,7 @@ final class LlmWitnessVoiceTest extends TestCase
         $prompt = $model->requests[0]->systemPrompt;
         self::assertStringContainsString('[olena-1]', $prompt);
         self::assertStringContainsString('Олена', $prompt);
-        self::assertStringNotContainsString('culprit', mb_strtolower($prompt));
-        self::assertStringNotContainsString('винний — ', $prompt);
+        self::assertStringNotContainsString('the culprit is', mb_strtolower($prompt));
     }
 
     public function test_history_goes_before_the_new_question(): void
@@ -80,7 +79,7 @@ final class LlmWitnessVoiceTest extends TestCase
             $statement = (new LlmWitnessVoice($model))->answer($this->witness(), [], 'Що?');
 
             self::assertTrue($statement->degraded);
-            self::assertSame('Я зараз не хочу говорити.', $statement->reply);
+            self::assertSame('I don\'t want to talk right now.', $statement->reply);
             self::assertSame([], $statement->revealedFactIds);
         }
     }

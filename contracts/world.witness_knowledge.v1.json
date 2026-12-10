@@ -1,374 +1,398 @@
 {
-    "scenarioId": "clockmaker",
-    "locations": [
-        {
-            "id": "square",
-            "name": "Ринкова площа"
-        },
-        {
-            "id": "workshop",
-            "name": "Майстерня годинникаря"
-        },
-        {
-            "id": "pharmacy",
-            "name": "Аптека"
-        },
-        {
-            "id": "tavern",
-            "name": "Таверна «Сова»"
-        },
-        {
-            "id": "library",
-            "name": "Бібліотека"
-        },
-        {
-            "id": "houses",
-            "name": "Житловий квартал"
-        }
-    ],
     "people": [
         {
             "id": "matvii",
-            "name": "Матвій, годинникар",
-            "persona": "Скупий на слова, говорить сухо, не любить, коли його відволікають."
+            "name": "Matvii, the clockmaker",
+            "persona": "Sparing with words, speaks dryly, dislikes being distracted."
         },
         {
             "id": "olena",
-            "name": "Олена, аптекарка",
-            "persona": "Ввічлива й обережна, говорить точно, як фармацевт, і перепитує, якщо питання нечітке."
+            "name": "Olena, the pharmacist",
+            "persona": "Polite and cautious, speaks precisely like a pharmacist and asks again when a question is vague."
         },
         {
             "id": "taras",
-            "name": "Тарас, шинкар",
-            "persona": "Балакучий і трохи грубуватий, любить жарти та прислів'я."
+            "name": "Taras, the innkeeper",
+            "persona": "Talkative and a bit gruff, loves jokes and proverbs."
         },
         {
             "id": "ivanna",
-            "name": "Іванна, бібліотекарка",
-            "persona": "Тиха й стримана, говорить літературно, зважує кожне слово."
+            "name": "Ivanna, the librarian",
+            "persona": "Quiet and reserved, speaks in a bookish way and weighs every word."
         },
         {
             "id": "petro",
-            "name": "Петро, листоноша",
-            "persona": "Метушливий, охоче ділиться чутками, але часто плутає дрібниці."
+            "name": "Petro, the postman",
+            "persona": "Fussy, eager to share gossip, but often mixes up details."
+        }
+    ],
+    "locations": [
+        {
+            "id": "square",
+            "name": "Market Square"
+        },
+        {
+            "id": "workshop",
+            "name": "Clockmaker's Workshop"
+        },
+        {
+            "id": "pharmacy",
+            "name": "Pharmacy"
+        },
+        {
+            "id": "tavern",
+            "name": "The Owl Tavern"
+        },
+        {
+            "id": "library",
+            "name": "Library"
+        },
+        {
+            "id": "houses",
+            "name": "Residential Quarter"
         }
     ],
     "witnesses": [
         {
-            "personId": "olena",
             "facts": [
                 {
                     "id": "olena-1",
-                    "time": "08:30",
                     "kind": "self",
-                    "locationId": "pharmacy",
+                    "time": "08:30",
+                    "activity": "opened the pharmacy",
                     "subjectId": null,
-                    "activity": "відчинила аптеку"
+                    "locationId": "pharmacy"
                 },
                 {
                     "id": "olena-2",
-                    "time": "12:00",
                     "kind": "saw",
-                    "locationId": "pharmacy",
+                    "time": "12:00",
+                    "activity": null,
                     "subjectId": "petro",
-                    "activity": null
+                    "locationId": "pharmacy"
                 },
                 {
                     "id": "olena-3",
-                    "time": "13:00",
                     "kind": "self",
-                    "locationId": "square",
+                    "time": "13:00",
+                    "activity": "bought bread",
                     "subjectId": null,
-                    "activity": "купила хліб"
+                    "locationId": "square"
                 },
                 {
                     "id": "olena-4",
-                    "time": "16:00",
                     "kind": "saw",
-                    "locationId": "square",
+                    "time": "16:00",
+                    "activity": null,
                     "subjectId": "petro",
-                    "activity": null
+                    "locationId": "square"
                 },
                 {
                     "id": "olena-5",
-                    "time": "18:00",
                     "kind": "saw",
-                    "locationId": "library",
+                    "time": "18:00",
+                    "activity": null,
                     "subjectId": "ivanna",
-                    "activity": null
+                    "locationId": "library"
                 },
                 {
                     "id": "olena-6",
-                    "time": "18:00",
                     "kind": "self",
-                    "locationId": "library",
+                    "time": "18:00",
+                    "activity": "was lost in tense thought",
                     "subjectId": null,
-                    "activity": "про щось напружено думала"
+                    "locationId": "library"
                 },
                 {
                     "id": "olena-7",
-                    "time": "19:00",
                     "kind": "saw",
-                    "locationId": "library",
+                    "time": "19:00",
+                    "activity": null,
                     "subjectId": "matvii",
-                    "activity": null
+                    "locationId": "library"
                 },
                 {
                     "id": "olena-8",
-                    "time": "20:00",
                     "kind": "self",
-                    "locationId": "library",
+                    "time": "20:00",
+                    "activity": "ordered tea",
                     "subjectId": null,
-                    "activity": "замовила чай"
+                    "locationId": "library"
                 },
                 {
                     "id": "olena-9",
-                    "time": "23:00",
                     "kind": "self",
-                    "locationId": "houses",
+                    "time": "21:15",
+                    "activity": "finishing an old newspaper",
                     "subjectId": null,
-                    "activity": null
+                    "locationId": "library"
+                },
+                {
+                    "id": "olena-10",
+                    "kind": "self",
+                    "time": "23:00",
+                    "activity": null,
+                    "subjectId": null,
+                    "locationId": "houses"
                 }
-            ]
+            ],
+            "personId": "olena"
         },
         {
-            "personId": "taras",
             "facts": [
                 {
                     "id": "taras-1",
-                    "time": "10:00",
                     "kind": "saw",
-                    "locationId": "square",
+                    "time": "10:00",
+                    "activity": null,
                     "subjectId": "petro",
-                    "activity": null
+                    "locationId": "square"
                 },
                 {
                     "id": "taras-2",
-                    "time": "10:00",
                     "kind": "self",
-                    "locationId": "square",
+                    "time": "10:00",
+                    "activity": "haggled over a barrel of cider",
                     "subjectId": null,
-                    "activity": "торгувався за бочку сидру"
+                    "locationId": "square"
                 },
                 {
                     "id": "taras-3",
-                    "time": "12:00",
                     "kind": "self",
-                    "locationId": "tavern",
+                    "time": "12:00",
+                    "activity": "counted IOUs",
                     "subjectId": null,
-                    "activity": "рахував боргові розписки"
+                    "locationId": "tavern"
                 },
                 {
                     "id": "taras-4",
-                    "time": "13:00",
                     "kind": "saw",
-                    "locationId": "tavern",
+                    "time": "13:00",
+                    "activity": null,
                     "subjectId": "matvii",
-                    "activity": null
+                    "locationId": "tavern"
                 },
                 {
                     "id": "taras-5",
-                    "time": "20:30",
                     "kind": "saw",
-                    "locationId": "square",
+                    "time": "20:30",
+                    "activity": null,
                     "subjectId": "petro",
-                    "activity": null
+                    "locationId": "square"
                 },
                 {
                     "id": "taras-6",
-                    "time": "20:30",
                     "kind": "self",
-                    "locationId": "square",
+                    "time": "20:30",
+                    "activity": "stepped out for some air",
                     "subjectId": null,
-                    "activity": "вийшов подихати"
+                    "locationId": "square"
                 },
                 {
                     "id": "taras-7",
-                    "time": "23:00",
-                    "kind": "saw",
-                    "locationId": "tavern",
-                    "subjectId": "ivanna",
-                    "activity": null
+                    "kind": "self",
+                    "time": "21:15",
+                    "activity": "getting some fresh air",
+                    "subjectId": null,
+                    "locationId": "square"
                 },
                 {
                     "id": "taras-8",
-                    "time": "23:00",
                     "kind": "saw",
-                    "locationId": "tavern",
-                    "subjectId": "petro",
-                    "activity": null
+                    "time": "23:00",
+                    "activity": null,
+                    "subjectId": "ivanna",
+                    "locationId": "tavern"
                 },
                 {
                     "id": "taras-9",
+                    "kind": "saw",
                     "time": "23:00",
+                    "activity": null,
+                    "subjectId": "petro",
+                    "locationId": "tavern"
+                },
+                {
+                    "id": "taras-10",
                     "kind": "self",
-                    "locationId": "tavern",
+                    "time": "23:00",
+                    "activity": "closed the tavern",
                     "subjectId": null,
-                    "activity": "зачинив таверну"
+                    "locationId": "tavern"
                 }
-            ]
+            ],
+            "personId": "taras"
         },
         {
-            "personId": "ivanna",
             "facts": [
                 {
                     "id": "ivanna-1",
-                    "time": "09:30",
                     "kind": "self",
-                    "locationId": "library",
+                    "time": "09:30",
+                    "activity": "sorted the town council archive",
                     "subjectId": null,
-                    "activity": "розбирала архів міської ради"
+                    "locationId": "library"
                 },
                 {
                     "id": "ivanna-2",
-                    "time": "15:00",
                     "kind": "self",
-                    "locationId": "library",
+                    "time": "15:00",
+                    "activity": "discussed something quietly by the window",
                     "subjectId": null,
-                    "activity": "щось тихо обговорювала біля вікна"
+                    "locationId": "library"
                 },
                 {
                     "id": "ivanna-3",
-                    "time": "18:00",
                     "kind": "saw",
-                    "locationId": "library",
+                    "time": "18:00",
+                    "activity": null,
                     "subjectId": "olena",
-                    "activity": null
+                    "locationId": "library"
                 },
                 {
                     "id": "ivanna-4",
-                    "time": "19:00",
                     "kind": "saw",
-                    "locationId": "library",
+                    "time": "19:00",
+                    "activity": null,
                     "subjectId": "matvii",
-                    "activity": null
+                    "locationId": "library"
                 },
                 {
                     "id": "ivanna-5",
-                    "time": "19:30",
                     "kind": "self",
-                    "locationId": "library",
+                    "time": "19:30",
+                    "activity": "put out the spare lamps",
                     "subjectId": null,
-                    "activity": "гасила зайві лампи"
+                    "locationId": "library"
                 },
                 {
                     "id": "ivanna-6",
-                    "time": "21:15",
                     "kind": "self",
-                    "locationId": "library",
+                    "time": "21:15",
+                    "activity": "cataloguing books",
                     "subjectId": null,
-                    "activity": "складала каталог"
+                    "locationId": "library"
                 },
                 {
                     "id": "ivanna-7",
-                    "time": "22:00",
                     "kind": "saw",
-                    "locationId": "tavern",
+                    "time": "22:00",
+                    "activity": null,
                     "subjectId": "petro",
-                    "activity": null
+                    "locationId": "tavern"
                 },
                 {
                     "id": "ivanna-8",
-                    "time": "22:00",
                     "kind": "self",
-                    "locationId": "tavern",
+                    "time": "22:00",
+                    "activity": "hurried through the rain",
                     "subjectId": null,
-                    "activity": "поспішала під дощем"
+                    "locationId": "tavern"
                 },
                 {
                     "id": "ivanna-9",
-                    "time": "23:00",
                     "kind": "saw",
-                    "locationId": "tavern",
+                    "time": "23:00",
+                    "activity": null,
                     "subjectId": "taras",
-                    "activity": null
+                    "locationId": "tavern"
                 }
-            ]
+            ],
+            "personId": "ivanna"
         },
         {
-            "personId": "petro",
             "facts": [
                 {
                     "id": "petro-1",
-                    "time": "09:00",
                     "kind": "self",
-                    "locationId": "square",
+                    "time": "09:00",
+                    "activity": "delivered letters",
                     "subjectId": null,
-                    "activity": "розносив листи"
+                    "locationId": "square"
                 },
                 {
                     "id": "petro-2",
-                    "time": "10:00",
                     "kind": "saw",
-                    "locationId": "square",
+                    "time": "10:00",
+                    "activity": null,
                     "subjectId": "taras",
-                    "activity": null
+                    "locationId": "square"
                 },
                 {
                     "id": "petro-3",
-                    "time": "12:00",
                     "kind": "saw",
-                    "locationId": "pharmacy",
+                    "time": "12:00",
+                    "activity": null,
                     "subjectId": "olena",
-                    "activity": null
+                    "locationId": "pharmacy"
                 },
                 {
                     "id": "petro-4",
-                    "time": "12:00",
                     "kind": "self",
-                    "locationId": "pharmacy",
+                    "time": "12:00",
+                    "activity": "dropped off a parcel",
                     "subjectId": null,
-                    "activity": "віддав посилку"
+                    "locationId": "pharmacy"
                 },
                 {
                     "id": "petro-5",
-                    "time": "16:00",
                     "kind": "saw",
-                    "locationId": "square",
+                    "time": "16:00",
+                    "activity": null,
                     "subjectId": "olena",
-                    "activity": null
+                    "locationId": "square"
                 },
                 {
                     "id": "petro-6",
-                    "time": "16:00",
                     "kind": "self",
-                    "locationId": "square",
+                    "time": "16:00",
+                    "activity": "lost an envelope with no address",
                     "subjectId": null,
-                    "activity": "загубив конверт без адреси"
+                    "locationId": "square"
                 },
                 {
                     "id": "petro-7",
-                    "time": "20:30",
                     "kind": "saw",
-                    "locationId": "square",
+                    "time": "20:30",
+                    "activity": null,
                     "subjectId": "taras",
-                    "activity": null
+                    "locationId": "square"
                 },
                 {
                     "id": "petro-8",
-                    "time": "21:00",
                     "kind": "self",
-                    "locationId": "tavern",
+                    "time": "21:00",
+                    "activity": "passed on gossip",
                     "subjectId": null,
-                    "activity": "розповідав чутки"
+                    "locationId": "tavern"
                 },
                 {
                     "id": "petro-9",
-                    "time": "22:00",
-                    "kind": "saw",
-                    "locationId": "tavern",
-                    "subjectId": "ivanna",
-                    "activity": null
+                    "kind": "self",
+                    "time": "21:15",
+                    "activity": "sharing gossip over a mug of beer",
+                    "subjectId": null,
+                    "locationId": "tavern"
                 },
                 {
                     "id": "petro-10",
-                    "time": "23:00",
                     "kind": "saw",
-                    "locationId": "tavern",
+                    "time": "22:00",
+                    "activity": null,
+                    "subjectId": "ivanna",
+                    "locationId": "tavern"
+                },
+                {
+                    "id": "petro-11",
+                    "kind": "saw",
+                    "time": "23:00",
+                    "activity": null,
                     "subjectId": "taras",
-                    "activity": null
+                    "locationId": "tavern"
                 }
-            ]
+            ],
+            "personId": "petro"
         }
-    ]
+    ],
+    "scenarioId": "clockmaker"
 }

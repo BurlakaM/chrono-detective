@@ -28,7 +28,7 @@ function onInput(event: Event): void {
       min="0"
       :max="Math.max(hours.length - 1, 0)"
       :value="index"
-      aria-label="Година доби"
+      aria-label="Hour of the day"
       @input="onInput"
     />
     <div class="ticks" aria-hidden="true">
@@ -42,7 +42,7 @@ function onInput(event: Event): void {
       </span>
     </div>
     <p class="legend">
-      <span class="dot done" /> оглянуто в цьому місці · <span class="dot crime" /> година злочину
+      <span class="dot done" /> inspected at this place · <span class="dot crime" /> hour of the crime
     </p>
   </div>
 </template>

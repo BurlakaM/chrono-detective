@@ -18,7 +18,7 @@ const center = computed(() => points.value.square ?? { x: 300, y: 190 })
 </script>
 
 <template>
-  <svg class="map" viewBox="0 0 600 380" role="img" aria-label="Карта містечка">
+  <svg class="map" viewBox="0 0 600 380" role="img" aria-label="Town map">
     <g class="roads">
       <line
         v-for="l in locations"

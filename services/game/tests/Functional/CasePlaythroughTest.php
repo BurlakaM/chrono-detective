@@ -59,7 +59,7 @@ final class CasePlaythroughTest extends WebTestCase
 
         $evidence = $this->call('POST', $url.'/inspections', $token, ['locationId' => 'library', 'hour' => '17:00']);
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('латунною биркою', json_encode($evidence, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE));
+        self::assertStringContainsString('brass tag', json_encode($evidence, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE));
         $this->call('POST', $url.'/inspections', $token, ['locationId' => 'library', 'hour' => '17:00']);
         self::assertSame(14, $this->call('GET', $url, $token)['inspectionsLeft']);
 

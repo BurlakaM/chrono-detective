@@ -1,6 +1,6 @@
 # ChronoDetective
 
-Детектив із машиною часу. Symfony 8.2, мікросервіси, Event Sourcing, cells.
+Детектив із машиною часу. Symfony 8.2, мікросервіси, Event Sourcing, cells. Гра англійською, документація українською.
 
 ## Запуск
 
@@ -58,7 +58,7 @@
 | `GET /api/v1/cases/{id}` | стан і матеріали справи |
 | `POST /api/v1/cases/{id}/inspections` | `{"locationId":"library","hour":"17:00"}` |
 | `GET /api/v1/cases/{id}/evidence` | усе, що вже оглянуто |
-| `POST /api/v1/cases/{id}/witnesses/{personId}/questions` | допит: `{"question":"Де ти був о 21:15?"}`, у відповіді `reply`, `mood`, `revealedFacts` |
+| `POST /api/v1/cases/{id}/witnesses/{personId}/questions` | допит: `{"question":"Where were you at 21:15?"}`, у відповіді `reply`, `mood`, `revealedFacts` |
 | `POST /api/v1/cases/{id}/subscription` | токен і тема Mercure для оновлень справи |
 | `POST /api/v1/cases/{id}/branches` | `{"personId":"petro","locationId":"workshop","time":"20:15"}`: втрутитися в минуле, до двох гілок на справу |
 | `GET /api/v1/cases/{id}/branches` | гілки справи й скільки їх лишилось |

@@ -34,7 +34,7 @@ watch(
 
 <template>
   <div class="chat">
-    <div class="who" role="tablist" aria-label="Кого допитувати">
+    <div class="who" role="tablist" aria-label="Whom to question">
       <button
         v-for="p in witnesses"
         :key="p.id"
@@ -47,25 +47,25 @@ watch(
       </button>
     </div>
 
-    <p v-if="selected === null" class="hint">Оберіть, кого допитувати.</p>
+    <p v-if="selected === null" class="hint">Choose whom to question.</p>
     <template v-else>
       <div ref="log" class="log" aria-live="polite">
-        <p v-if="messages.length === 0" class="hint">Поставте перше питання: де був, кого бачив, що робив.</p>
+        <p v-if="messages.length === 0" class="hint">Ask the first question: where they were, whom they saw, what they did.</p>
         <div v-for="(m, i) in messages" :key="i" class="msg" :class="m.from">
           <span v-if="m.from === 'witness' && m.mood" class="mood">{{ m.mood }}</span>
           <span :class="{ degraded: m.degraded }">{{ m.text }}</span>
         </div>
-        <div v-if="thinking" class="msg witness thinking">свідок думає…</div>
+        <div v-if="thinking" class="msg witness thinking">the witness is thinking…</div>
       </div>
       <form class="ask" @submit.prevent="submit">
         <input
           v-model="question"
           maxlength="500"
-          placeholder="Ваше питання…"
-          aria-label="Питання свідку"
+          placeholder="Your question…"
+          aria-label="Question to the witness"
           :disabled="disabled"
         />
-        <button type="submit" :disabled="thinking || disabled || question.trim() === ''">Спитати</button>
+        <button type="submit" :disabled="thinking || disabled || question.trim() === ''">Ask</button>
       </form>
     </template>
   </div>

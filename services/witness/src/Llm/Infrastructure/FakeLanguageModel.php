@@ -52,11 +52,11 @@ final class FakeLanguageModel implements LanguageModel
         }
 
         if ($request->schema === null) {
-            return 'Нічого не можу додати.';
+            return 'I have nothing to add.';
         }
 
         return json_encode([
-            'reply' => $texts === [] ? 'Про це я нічого не знаю.' : 'Пам\'ятаю таке: '.implode(' ', $texts),
+            'reply' => $texts === [] ? 'I don\'t know anything about that.' : 'I remember this: '.implode(' ', $texts),
             'mood' => 'neutral',
             'revealedFactIds' => $ids,
         ], \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);

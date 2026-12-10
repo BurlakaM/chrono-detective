@@ -28,12 +28,12 @@ const columns = computed(() =>
 <template>
   <div class="board">
     <section v-if="trace" class="trace">
-      <h4>Слід на місці злочину</h4>
+      <h4>Clue at the crime scene</h4>
       <p>{{ trace }}</p>
     </section>
 
     <p v-if="columns.length === 0" class="empty">
-      Дошка порожня. Оглядайте місця в різні години й допитуйте свідків: усе знайдене з'явиться тут.
+      The board is empty. Inspect places at different hours and question witnesses: everything you find will appear here.
     </p>
 
     <section v-for="c in columns" :key="c.person.id" class="card">
@@ -43,7 +43,7 @@ const columns = computed(() =>
           <time>{{ o.time }}</time> {{ place(o.locationId) }}<span v-if="o.activity">: {{ o.activity }}</span>
         </li>
         <li v-for="f in c.said" :key="f.id" class="said">
-          <time>{{ f.time }}</time> <em>зі слів:</em> {{ place(f.locationId) }}: {{ f.summary }}
+          <time>{{ f.time }}</time> <em>according to a witness:</em> {{ place(f.locationId) }}: {{ f.summary }}
         </li>
       </ul>
     </section>

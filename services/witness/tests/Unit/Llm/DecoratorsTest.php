@@ -91,6 +91,23 @@ final class DecoratorsTest extends TestCase
         }
     }
 
+    public function test_validation_retries_when_the_provider_fails_to_generate(): void
+    {
+        $calls = 0;
+        $model = $this->scripted(static function () use (&$calls): string {
+            if (++$calls === 1) {
+                throw InvalidModelOutput::generationFailed('HTTP 400 json_validate_failed.');
+            }
+
+            return '{"reply":"ok","mood":"calm","revealedFactIds":[]}';
+        });
+
+        $result = (new ValidatingLanguageModel($model))->complete($this->request(self::schema()));
+
+        self::assertStringContainsString('"reply":"ok"', $result->content);
+        self::assertSame(2, $calls);
+    }
+
     public function test_validation_accepts_the_second_attempt(): void
     {
         $calls = 0;

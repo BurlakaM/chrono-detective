@@ -11,10 +11,10 @@ const nameOf = (people: Person[], id: string): string => people.find((p) => p.id
     <li v-for="o in observations" :key="`${o.time}-${o.personId}`">
       <time>{{ o.time }}</time>
       <strong>{{ nameOf(people, o.personId) }}</strong>
-      <span>{{ o.activity ?? 'прийшов(ла) сюди' }}</span>
+      <span>{{ o.activity ?? 'arrived here' }}</span>
     </li>
   </ul>
-  <p v-else class="empty">Тут нікого не помічено. Спробуйте іншу годину чи місце.</p>
+  <p v-else class="empty">Nobody was seen here. Try another hour or place.</p>
 </template>
 
 <style scoped>

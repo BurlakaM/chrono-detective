@@ -25,7 +25,15 @@ final readonly class ValidatingLanguageModel implements LanguageModel
 
         $problem = null;
         for ($attempt = 1; $attempt <= $this->attempts; ++$attempt) {
-            $result = $this->inner->complete($request);
+            try {
+                $result = $this->inner->complete($request);
+            } catch (InvalidModelOutput $e) {
+                if (!$e->retryable) {
+                    throw $e;
+                }
+                $problem = $e->getMessage();
+                continue;
+            }
             $problem = $this->problemWith($result->content, $request->schema->definition);
             if ($problem === null) {
                 return $result;

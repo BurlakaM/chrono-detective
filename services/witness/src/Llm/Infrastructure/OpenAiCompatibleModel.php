@@ -54,12 +54,24 @@ final readonly class OpenAiCompatibleModel implements LanguageModel
         if ($status >= 500) {
             throw LanguageModelUnavailable::because(\sprintf('the provider answered with HTTP %d.', $status));
         }
+        if ($status === 400 && $this->errorCode($raw) === 'json_validate_failed') {
+            throw InvalidModelOutput::generationFailed('HTTP 400 json_validate_failed.');
+        }
         if ($status >= 400) {
             // Ключ, модель чи параметри налаштовано неправильно: повтор не допоможе.
-            throw InvalidModelOutput::because(\sprintf('the provider rejected the request with HTTP %d.', $status));
+            throw InvalidModelOutput::because(\sprintf('the provider rejected the request with HTTP %d (%s).', $status, $this->errorCode($raw) ?? 'no code'));
         }
 
         return $this->parse($raw);
+    }
+
+    /** Лише короткий код помилки: у решті тіла може бути згенерований текст, йому не місце в логах. */
+    private function errorCode(string $raw): ?string
+    {
+        $data = json_decode($raw, true);
+        $code = \is_array($data) && \is_array($data['error'] ?? null) ? ($data['error']['code'] ?? null) : null;
+
+        return \is_string($code) ? $code : null;
     }
 
     /** @return array<string, mixed> */
@@ -82,7 +94,7 @@ final readonly class OpenAiCompatibleModel implements LanguageModel
                 ];
             } else {
                 $body['response_format'] = ['type' => 'json_object'];
-                $system .= "\n\nВідповідай лише JSON-об'єктом за такою схемою: ".json_encode($request->schema->definition, \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
+                $system .= "\n\nAnswer with a JSON object only, following this schema: ".json_encode($request->schema->definition, \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR);
             }
         }
 

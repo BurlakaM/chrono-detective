@@ -40,7 +40,7 @@ try {
     $testimony = $null
     for ($i = 0; $i -lt 20 -and $null -eq $testimony; $i++) {
         try {
-            $testimony = Invoke-Api Post "/api/v1/cases/$($case.id)/witnesses/olena/questions" @{ question = -join ([char[]](0x041a,0x043e,0x0433,0x043e,0x0020,0x0442,0x0438,0x0020,0x0431,0x0430,0x0447,0x0438,0x043b,0x0430,0x0020,0x0443,0x0020,0x0431,0x0456,0x0431,0x043b,0x0456,0x043e,0x0442,0x0435,0x0446,0x0456,0x0020,0x0432,0x0432,0x0435,0x0447,0x0435,0x0440,0x0456,0x003f)) }
+            $testimony = Invoke-Api Post "/api/v1/cases/$($case.id)/witnesses/olena/questions" @{ question = 'What did you see in the library this evening?' }
         } catch {
             Start-Sleep -Milliseconds 500
         }

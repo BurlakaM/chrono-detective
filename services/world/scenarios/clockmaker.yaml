@@ -1,70 +1,83 @@
 # Справа годинникаря. Час лягає на сітку 15 хвилин.
 # У момент злочину ніхто за розкладом не може опинитися на місці злочину.
+# evening: що людина робить у момент злочину залежно від того, де вона. Свідки пам'ятають це однаково,
+# тож за самим спогадом винного не відрізнити. Заняття винного там, де алібі, має збігатися з алібі.
 id: clockmaker
-title: "Зупинений годинник"
+title: "The Stopped Clock"
 start: "08:00"
 end: "24:00"
 tickMinutes: 15
 
 locations:
-    - { id: square, name: "Ринкова площа" }
-    - { id: workshop, name: "Майстерня годинникаря" }
-    - { id: pharmacy, name: "Аптека" }
-    - { id: tavern, name: "Таверна «Сова»" }
-    - { id: library, name: "Бібліотека" }
-    - { id: houses, name: "Житловий квартал" }
+    - { id: square, name: "Market Square" }
+    - { id: workshop, name: "Clockmaker's Workshop" }
+    - { id: pharmacy, name: "Pharmacy" }
+    - { id: tavern, name: "The Owl Tavern" }
+    - { id: library, name: "Library" }
+    - { id: houses, name: "Residential Quarter" }
 
 people:
     - id: matvii
-      name: "Матвій, годинникар"
-      persona: "Скупий на слова, говорить сухо, не любить, коли його відволікають."
+      name: "Matvii, the clockmaker"
+      persona: "Sparing with words, speaks dryly, dislikes being distracted."
       home: houses
       routine:
-          - { at: "09:00", places: [workshop], activities: ["відчинив майстерню", "завів вітринні годинники"] }
-          - { at: "13:00", places: [square, tavern], activities: ["пообідав", "посперечався з кимось про борг"] }
-          - { at: "14:00", places: [workshop], activities: ["лагодив баштовий механізм"] }
-          - { at: "19:00", places: [tavern, library], activities: ["сказав, що ввечері чекає на гостя"] }
+          - { at: "09:00", places: [workshop], activities: ["opened the workshop", "wound the clocks in the window"] }
+          - { at: "13:00", places: [square, tavern], activities: ["had lunch", "argued with someone about a debt"] }
+          - { at: "14:00", places: [workshop], activities: ["repaired the tower mechanism"] }
+          - { at: "19:00", places: [tavern, library], activities: ["said a guest was expected in the evening"] }
 
     - id: olena
-      name: "Олена, аптекарка"
-      persona: "Ввічлива й обережна, говорить точно, як фармацевт, і перепитує, якщо питання нечітке."
+      name: "Olena, the pharmacist"
+      persona: "Polite and cautious, speaks precisely like a pharmacist and asks again when a question is vague."
       home: houses
       routine:
-          - { at: "08:30", places: [pharmacy], activities: ["відчинила аптеку"] }
-          - { at: "13:00", places: [square, pharmacy], activities: ["купила хліб", "переписувала рецепти"] }
-          - { at: "18:00", places: [square, library], activities: ["про щось напружено думала"] }
-          - { at: "20:00", places: [library, tavern], activities: ["читала стару газету", "замовила чай"] }
+          - { at: "08:30", places: [pharmacy], activities: ["opened the pharmacy"] }
+          - { at: "13:00", places: [square, pharmacy], activities: ["bought bread", "copied out prescriptions"] }
+          - { at: "18:00", places: [square, library], activities: ["was lost in tense thought"] }
+          - { at: "20:00", places: [library, tavern], activities: ["read an old newspaper", "ordered tea"] }
           - { at: "23:00", places: [houses], activities: [] }
+      evening:
+          library: "finishing an old newspaper"
+          tavern: "drinking a late cup of tea"
 
     - id: taras
-      name: "Тарас, шинкар"
-      persona: "Балакучий і трохи грубуватий, любить жарти та прислів'я."
+      name: "Taras, the innkeeper"
+      persona: "Talkative and a bit gruff, loves jokes and proverbs."
       home: tavern
       routine:
-          - { at: "10:00", places: [square], activities: ["торгувався за бочку сидру"] }
-          - { at: "12:00", places: [tavern], activities: ["протирав келихи", "рахував боргові розписки"] }
-          - { at: "20:30", places: [tavern, square], activities: ["вийшов подихати", "наливав гостям"] }
-          - { at: "23:00", places: [tavern], activities: ["зачинив таверну"] }
+          - { at: "10:00", places: [square], activities: ["haggled over a barrel of cider"] }
+          - { at: "12:00", places: [tavern], activities: ["wiped the glasses", "counted IOUs"] }
+          - { at: "20:30", places: [tavern, square], activities: ["stepped out for some air", "poured drinks for guests"] }
+          - { at: "23:00", places: [tavern], activities: ["closed the tavern"] }
+      evening:
+          tavern: "pouring drinks for late guests"
+          square: "getting some fresh air"
 
     - id: ivanna
-      name: "Іванна, бібліотекарка"
-      persona: "Тиха й стримана, говорить літературно, зважує кожне слово."
+      name: "Ivanna, the librarian"
+      persona: "Quiet and reserved, speaks in a bookish way and weighs every word."
       home: houses
       routine:
-          - { at: "09:30", places: [library], activities: ["розбирала архів міської ради"] }
-          - { at: "15:00", places: [pharmacy, library], activities: ["щось тихо обговорювала біля вікна", "шукала креслення баштового годинника"] }
-          - { at: "19:30", places: [library], activities: ["гасила зайві лампи"] }
-          - { at: "22:00", places: [houses, tavern], activities: ["поспішала під дощем"] }
+          - { at: "09:30", places: [library], activities: ["sorted the town council archive"] }
+          - { at: "15:00", places: [pharmacy, library], activities: ["discussed something quietly by the window", "looked for drawings of the tower clock"] }
+          - { at: "19:30", places: [library], activities: ["put out the spare lamps"] }
+          - { at: "22:00", places: [houses, tavern], activities: ["hurried through the rain"] }
+      evening:
+          library: "cataloguing books"
 
     - id: petro
-      name: "Петро, листоноша"
-      persona: "Метушливий, охоче ділиться чутками, але часто плутає дрібниці."
+      name: "Petro, the postman"
+      persona: "Fussy, eager to share gossip, but often mixes up details."
       home: houses
       routine:
-          - { at: "09:00", places: [square], activities: ["розносив листи"] }
-          - { at: "12:00", places: [pharmacy, library], activities: ["віддав посилку"] }
-          - { at: "16:00", places: [square, houses], activities: ["загубив конверт без адреси"] }
-          - { at: "21:00", places: [tavern, houses], activities: ["розповідав чутки"] }
+          - { at: "09:00", places: [square], activities: ["delivered letters"] }
+          - { at: "12:00", places: [pharmacy, library], activities: ["dropped off a parcel"] }
+          - { at: "16:00", places: [square, houses], activities: ["lost an envelope with no address"] }
+          - { at: "21:00", places: [tavern, houses], activities: ["passed on gossip"] }
+      evening:
+          tavern: "sharing gossip over a mug of beer"
+          houses: "sorting tomorrow's letters"
 
 crime:
     victim: matvii
@@ -74,16 +87,16 @@ crime:
     preparation:
         at: "17:00"
         activities:
-            olena: "відважила зайву порцію порошку і не записала її в журнал"
-            taras: "сховав боргову розписку у внутрішню кишеню"
-            ivanna: "винесла з архіву ключ із латунною биркою"
+            olena: "weighed out an extra dose of powder and left it out of the logbook"
+            taras: "slipped an IOU into an inner pocket"
+            ivanna: "took a key with a brass tag from the archive"
     # Що знаходять на місці злочину, залежно від того, хто винен.
     traces:
-        olena: "на верстаку стоїть чашка з білим осадом на дні"
-        taras: "під верстаком лежить обривок боргової розписки"
-        ivanna: "у замку дверей стирчить ключ із латунною биркою"
+        olena: "a cup with a white residue at the bottom stands on the workbench"
+        taras: "a torn piece of an IOU lies under the workbench"
+        ivanna: "a key with a brass tag is stuck in the door lock"
     # Що скаже про 21:15 той, хто винен.
     alibis:
-        olena: { at: "21:15", location: library, activity: "дочитувала стару газету" }
-        taras: { at: "21:15", location: tavern, activity: "наливав пізнім гостям" }
-        ivanna: { at: "21:15", location: library, activity: "складала каталог" }
+        olena: { at: "21:15", location: library, activity: "finishing an old newspaper" }
+        taras: { at: "21:15", location: tavern, activity: "pouring drinks for late guests" }
+        ivanna: { at: "21:15", location: library, activity: "cataloguing books" }

@@ -81,7 +81,7 @@ export function createGame(deps: GameDeps) {
   }
 
   function fail(e: unknown): void {
-    error.value = e instanceof ApiError ? e.message : 'Щось пішло не так.'
+    error.value = e instanceof ApiError ? e.message : 'Something went wrong.'
     if (e instanceof ApiError && e.status === 401) {
       token.value = null
       persist()

@@ -29,9 +29,10 @@ final class WitnessKnowledgeTest extends TestCase
 
             self::assertNotContains('workshop', array_column($facts, 'locationId'), "seed $seed");
             self::assertContains('21:15', array_column($facts, 'time'), "seed $seed");
-            self::assertStringNotContainsString('ключ із латунною биркою', $encoded);
-            self::assertStringNotContainsString('білого осаду', $encoded);
-            self::assertStringNotContainsString('боргову розписку', $encoded);
+            self::assertStringNotContainsString('a key with a brass tag', $encoded);
+            self::assertStringNotContainsString('white residue', $encoded);
+            self::assertStringNotContainsString('slipped an IOU', $encoded);
+            self::assertStringNotContainsString('torn piece', $encoded);
         }
     }
 
@@ -44,6 +45,37 @@ final class WitnessKnowledgeTest extends TestCase
 
         self::assertNotEmpty($facts);
         self::assertNotContains('workshop', array_column($facts, 'locationId'));
+    }
+
+    public function test_every_witness_remembers_the_crime_time_in_the_same_shape(): void
+    {
+        $scenario = Scenarios::clockmaker();
+        for ($seed = 1; $seed <= 60; ++$seed) {
+            foreach ($this->knowledge($seed)['witnesses'] as $witness) {
+                $atCrime = array_values(array_filter($witness['facts'], static fn (array $f): bool => $f['time'] === '21:15' && $f['kind'] === 'self'));
+
+                self::assertCount(1, $atCrime, "seed $seed, {$witness['personId']}");
+                self::assertNotEmpty($atCrime[0]['activity'], "seed $seed, {$witness['personId']} in {$atCrime[0]['locationId']}");
+                self::assertNotSame('workshop', $atCrime[0]['locationId']);
+            }
+        }
+        foreach ($scenario->crime->alibis as $personId => $alibi) {
+            $person = array_find($scenario->people, static fn ($p): bool => $p->id === $personId);
+            self::assertSame($alibi->activity, $person?->evening[$alibi->locationId] ?? null, $personId);
+        }
+    }
+
+    public function test_every_place_a_witness_may_be_at_the_crime_time_has_an_activity(): void
+    {
+        $scenario = Scenarios::clockmaker();
+        foreach ($scenario->people as $person) {
+            if ($person->id === $scenario->crime->victimId) {
+                continue;
+            }
+            foreach ($person->possiblePlacesAt($scenario->crime->at) as $place) {
+                self::assertArrayHasKey($place, $person->evening, $person->id);
+            }
+        }
     }
 
     public function test_nobody_saw_anyone_in_the_dark_workshop(): void

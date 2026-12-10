@@ -13,8 +13,8 @@ use App\Simulation\Domain\Scenario\Person;
 
 /**
  * Що кожен персонаж знає й може розповісти: власні дії та те, кого він бачив.
- * Злочинець замість правди про момент злочину отримує легенду. Для свідка вона
- * нічим не відрізняється від правди, тому на допиті він не може випадково видати розгадку.
+ * Кожен пам'ятає, де був і що робив у момент злочину. Злочинець замість правди отримує легенду тієї самої
+ * форми: ні свідок, ні гравець за самим спогадом її не відрізнить.
  */
 final readonly class WitnessKnowledge
 {
@@ -80,14 +80,17 @@ final readonly class WitnessKnowledge
             ];
         }
 
-        if ($isCulprit && isset($crime->alibis[$person->id])) {
-            $alibi = $crime->alibis[$person->id];
-            $facts['alibi'] = [
-                'time' => $alibi->at->minutes,
+        // Спогад про момент злочину є в кожного: інакше той, хто його має, і є винний.
+        $alibi = $isCulprit ? ($crime->alibis[$person->id] ?? null) : null;
+        $whereabouts = $isCulprit ? $alibi?->locationId : self::locationAt($person->id, $crime->at->minutes, $history, $scenario->start->minutes, $scenario->end->minutes);
+        if ($whereabouts !== null) {
+            $facts = array_filter($facts, static fn (array $fact): bool => $fact['time'] !== $crime->at->minutes);
+            $facts['crime-time'] = [
+                'time' => $crime->at->minutes,
                 'kind' => 'self',
-                'locationId' => $alibi->locationId,
+                'locationId' => $whereabouts,
                 'subjectId' => null,
-                'activity' => $alibi->activity,
+                'activity' => $person->evening[$whereabouts] ?? $alibi?->activity,
             ];
         }
 
@@ -113,6 +116,18 @@ final readonly class WitnessKnowledge
         }
 
         return $result;
+    }
+
+    /** @param list<DomainEvent> $history */
+    private static function locationAt(string $personId, int $minutes, array $history, int $dayStart, int $dayEnd): ?string
+    {
+        foreach (self::stays($history, $dayStart, $dayEnd)[$personId] ?? [] as [$from, $to, $locationId]) {
+            if ($from <= $minutes && $minutes < $to) {
+                return $locationId;
+            }
+        }
+
+        return null;
     }
 
     /**

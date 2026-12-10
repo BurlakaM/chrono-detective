@@ -8,115 +8,115 @@
     "observations": [
         {
             "time": "08:30",
-            "activity": "відчинила аптеку",
+            "activity": "opened the pharmacy",
             "personId": "olena",
             "locationId": "pharmacy"
         },
         {
             "time": "09:00",
-            "activity": "завів вітринні годинники",
+            "activity": "wound the clocks in the window",
             "personId": "matvii",
             "locationId": "workshop"
         },
         {
             "time": "09:00",
-            "activity": "розносив листи",
+            "activity": "delivered letters",
             "personId": "petro",
             "locationId": "square"
         },
         {
             "time": "09:30",
-            "activity": "розбирала архів міської ради",
+            "activity": "sorted the town council archive",
             "personId": "ivanna",
             "locationId": "library"
         },
         {
             "time": "10:00",
-            "activity": "торгувався за бочку сидру",
+            "activity": "haggled over a barrel of cider",
             "personId": "taras",
             "locationId": "square"
         },
         {
             "time": "12:00",
-            "activity": "рахував боргові розписки",
+            "activity": "counted IOUs",
             "personId": "taras",
             "locationId": "tavern"
         },
         {
             "time": "12:00",
-            "activity": "віддав посилку",
+            "activity": "dropped off a parcel",
             "personId": "petro",
             "locationId": "pharmacy"
         },
         {
             "time": "13:00",
-            "activity": "посперечався з кимось про борг",
+            "activity": "argued with someone about a debt",
             "personId": "matvii",
             "locationId": "tavern"
         },
         {
             "time": "13:00",
-            "activity": "купила хліб",
+            "activity": "bought bread",
             "personId": "olena",
             "locationId": "square"
         },
         {
             "time": "14:00",
-            "activity": "лагодив баштовий механізм",
+            "activity": "repaired the tower mechanism",
             "personId": "matvii",
             "locationId": "workshop"
         },
         {
             "time": "15:00",
-            "activity": "щось тихо обговорювала біля вікна",
+            "activity": "discussed something quietly by the window",
             "personId": "ivanna",
             "locationId": "library"
         },
         {
             "time": "16:00",
-            "activity": "загубив конверт без адреси",
+            "activity": "lost an envelope with no address",
             "personId": "petro",
             "locationId": "square"
         },
         {
             "time": "17:00",
-            "activity": "винесла з архіву ключ із латунною биркою",
+            "activity": "took a key with a brass tag from the archive",
             "personId": "ivanna",
             "locationId": "library"
         },
         {
             "time": "18:00",
-            "activity": "про щось напружено думала",
+            "activity": "was lost in tense thought",
             "personId": "olena",
             "locationId": "library"
         },
         {
             "time": "19:00",
-            "activity": "сказав, що ввечері чекає на гостя",
+            "activity": "said a guest was expected in the evening",
             "personId": "matvii",
             "locationId": "library"
         },
         {
             "time": "19:30",
-            "activity": "гасила зайві лампи",
+            "activity": "put out the spare lamps",
             "personId": "ivanna",
             "locationId": "library"
         },
         {
             "time": "20:00",
-            "activity": "замовила чай",
+            "activity": "ordered tea",
             "personId": "olena",
             "locationId": "library"
         },
         {
             "time": "20:30",
-            "activity": "вийшов подихати",
+            "activity": "stepped out for some air",
             "personId": "taras",
             "locationId": "square"
         },
         {
             "time": "21:00",
-            "activity": "розповідав чутки",
+            "activity": "passed on gossip",
             "personId": "petro",
             "locationId": "tavern"
         },
@@ -128,7 +128,7 @@
         },
         {
             "time": "22:00",
-            "activity": "поспішала під дощем",
+            "activity": "hurried through the rain",
             "personId": "ivanna",
             "locationId": "tavern"
         },
@@ -140,7 +140,7 @@
         },
         {
             "time": "23:00",
-            "activity": "зачинив таверну",
+            "activity": "closed the tavern",
             "personId": "taras",
             "locationId": "tavern"
         }
