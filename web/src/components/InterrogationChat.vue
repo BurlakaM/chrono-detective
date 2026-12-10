@@ -135,11 +135,50 @@ watch(
   margin: 0;
   color: var(--muted);
 }
+/* Поле й кнопка виглядають як один елемент: рамка спільна, підсвічується разом. */
 .ask {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  padding: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.15s;
+}
+.ask:focus-within {
+  border-color: var(--accent);
 }
 .ask input {
   flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 6px 14px;
+}
+.ask button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1405;
+  font-weight: 600;
+  transition:
+    filter 0.15s,
+    background-color 0.15s;
+}
+.ask button::after {
+  content: '→';
+}
+.ask button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.ask button:disabled {
+  background: var(--panel-2);
+  color: var(--muted);
+  opacity: 1;
 }
 </style>

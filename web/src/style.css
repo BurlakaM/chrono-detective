@@ -84,9 +84,51 @@ h2 {
   gap: 14px;
 }
 
-.crime {
+/* Матеріали справи: незмінні факти, спільні для всіх історій, тому стоять над ними. */
+.dossier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 40px;
+  padding: 14px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--danger);
+  border-radius: 6px;
+}
+.dossier-title {
   margin: 0;
+  display: grid;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dossier-title span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
   color: var(--danger);
+}
+.dossier dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0;
+}
+.dossier dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dossier dd {
+  margin: 2px 0 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.05rem;
+}
+.dossier .time {
+  font-variant-numeric: tabular-nums;
 }
 
 .hero {

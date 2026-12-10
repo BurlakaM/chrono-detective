@@ -32,9 +32,10 @@ const MINUTES = ['00', '15', '30', '45']
 /** Після злочину втручатися пізно. */
 const selectableHours = computed(() => props.hours.filter((h) => h <= props.crimeTime))
 const time = computed(() => `${hour.value.slice(0, 2)}:${minute.value}`)
-const valid = computed(
-  () => personId.value !== '' && locationId.value !== '' && hour.value !== '' && time.value > props.start && time.value <= props.crimeTime,
-)
+const allowed = (moment: string): boolean => moment > props.start && moment <= props.crimeTime
+/** Хвилини, які разом із обраною годиною виходять за межі, недоступні. */
+const minuteAllowed = (m: string): boolean => hour.value === '' || allowed(`${hour.value.slice(0, 2)}:${m}`)
+const valid = computed(() => personId.value !== '' && locationId.value !== '' && hour.value !== '' && allowed(time.value))
 
 watch(
   () => [props.defaultLocation, props.defaultHour],
@@ -70,29 +71,39 @@ function submit(): void {
     </p>
 
     <form v-if="branchesLeft > 0" class="form" @submit.prevent="submit">
-      <label>Who
-        <select v-model="personId" required>
-          <option value="" disabled>choose</option>
-          <option v-for="p in candidates" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
-      </label>
-      <label>Where
-        <select v-model="locationId" required>
-          <option value="" disabled>choose</option>
-          <option v-for="l in locations" :key="l.id" :value="l.id">{{ l.name }}</option>
-        </select>
-      </label>
-      <label>When
-        <span class="when">
-          <select v-model="hour" aria-label="Hour" required>
-            <option value="" disabled>hour</option>
-            <option v-for="h in selectableHours" :key="h" :value="h">{{ h.slice(0, 2) }}</option>
-          </select>
-          <select v-model="minute" aria-label="Minutes">
-            <option v-for="m in MINUTES" :key="m" :value="m">:{{ m }}</option>
-          </select>
-        </span>
-      </label>
+      <fieldset>
+        <legend>Who</legend>
+        <div class="chips">
+          <label v-for="p in candidates" :key="p.id" class="chip">
+            <input v-model="personId" type="radio" name="branch-person" :value="p.id" />
+            <span>{{ p.name }}</span>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Where</legend>
+        <div class="chips">
+          <label v-for="l in locations" :key="l.id" class="chip">
+            <input v-model="locationId" type="radio" name="branch-location" :value="l.id" />
+            <span>{{ l.name }}</span>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>When</legend>
+        <div class="chips hours">
+          <label v-for="h in selectableHours" :key="h" class="chip">
+            <input v-model="hour" type="radio" name="branch-hour" :value="h" />
+            <span>{{ h.slice(0, 2) }}</span>
+          </label>
+        </div>
+        <div class="chips minutes">
+          <label v-for="m in MINUTES" :key="m" class="chip">
+            <input v-model="minute" type="radio" name="branch-minute" :value="m" :disabled="!minuteAllowed(m)" />
+            <span>:{{ m }}</span>
+          </label>
+        </div>
+      </fieldset>
       <button class="primary" type="submit" :disabled="!valid || busy">Create a branch at {{ valid ? time : '…' }}</button>
       <small v-if="hour !== '' && !valid && personId !== ''">The moment must be after {{ start }} and no later than the crime ({{ crimeTime }}).</small>
     </form>
@@ -149,28 +160,77 @@ function submit(): void {
 }
 .form {
   display: grid;
-  gap: 8px;
+  gap: 14px;
   background: var(--panel-2);
   padding: 12px;
   border-radius: 10px;
 }
-label {
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
   display: grid;
-  gap: 4px;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.when {
-  display: flex;
   gap: 6px;
 }
-select {
-  background: var(--bg);
-  color: var(--text);
+legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips.hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+}
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+/* Радіокнопка лишається для клавіатури й читачів екрана, але не видна. */
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.chip span {
+  display: block;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 999px;
   border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.875rem;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.hours .chip span {
+  padding: 6px 0;
   border-radius: 8px;
-  padding: 8px;
-  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.chip:hover span {
+  border-color: var(--muted);
+}
+.chip input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.chip input:disabled + span {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: var(--line);
 }
 small {
   color: var(--danger);

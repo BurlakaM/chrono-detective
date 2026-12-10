@@ -89,6 +89,24 @@ async function accuse(id: string): Promise<void> {
         <button class="primary" @click="game.leave()">New case</button>
       </section>
 
+      <section class="dossier" aria-label="Case file">
+        <p class="dossier-title">Case file <span>Murder</span></p>
+        <dl>
+          <div>
+            <dt>Victim</dt>
+            <dd>{{ victim?.name }}</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd class="time">{{ file.crimeTime }}</dd>
+          </div>
+          <div>
+            <dt>Scene</dt>
+            <dd>{{ locationName(file.crimeLocationId) }}</dd>
+          </div>
+        </dl>
+      </section>
+
       <div class="grid">
         <section class="panel">
           <h2>Place and time</h2>
@@ -107,9 +125,6 @@ async function accuse(id: string): Promise<void> {
           <p v-if="game.activeBranch.value" class="branch-note">
             You are watching an alternative timeline: at {{ game.activeBranch.value.time }} you sent {{ file.people.find((p) => p.id === game.activeBranch.value?.personId)?.name }}
             to {{ locationName(game.activeBranch.value.locationId) }}.
-          </p>
-          <p class="crime">
-            {{ victim?.name }}: crime at {{ file.crimeTime }}, {{ locationName(file.crimeLocationId) }}.
           </p>
           <CaseMap
             :locations="file.locations"
