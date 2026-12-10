@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Investigation\Domain;
 
-/** Проєкція того, що прислав world. */
+/** Projection of what world sent. */
 interface CaseFiles
 {
-    /** @param array<mixed> $record тіло повідомлення world.case_recorded.v1 */
+    /** @param array<mixed> $record body of the world.case_recorded.v1 message */
     public function store(string $caseId, array $record): void;
 
     /**
-     * Спостереження однієї гілки; id гілки править за ключ проєкції.
+     * Observations of one branch; the branch id is the projection key.
      *
      * @param list<\App\Shared\Domain\Payload> $observations
      */
@@ -19,7 +19,7 @@ interface CaseFiles
 
     public function find(string $caseId): ?CaseFile;
 
-    /** @return list<Observation> усе, що сталося в місці протягом години */
+    /** @return list<Observation> everything that happened at a place during an hour */
     public function observationsAt(string $caseId, string $locationId, string $hour): array;
 
     public function clear(): void;

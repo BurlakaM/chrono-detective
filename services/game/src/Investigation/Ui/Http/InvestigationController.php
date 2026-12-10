@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 
-/** Спільне для дій розслідування: шини та відповідь із результату запиту. */
+/** Shared by the investigation actions: the buses and the response built from a query result. */
 abstract readonly class InvestigationController
 {
     protected const array ID = ['caseId' => '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'];

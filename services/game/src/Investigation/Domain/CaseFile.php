@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Investigation\Domain;
 
-/** Відомості, які гравець знає від початку розслідування. */
+/** What the player knows from the start of the investigation. */
 final readonly class CaseFile
 {
     /**
@@ -29,13 +29,13 @@ final readonly class CaseFile
         if (!\in_array($locationId, array_column($this->locations, 'id'), true)) {
             throw UnknownSubject::location($locationId);
         }
-        // Години мають вигляд "HH:00", тому порівняння рядків збігається з порівнянням часу.
+        // Hours look like "HH:00", so comparing the strings matches comparing the times.
         if (preg_match('/^\d{2}:00$/', $hour) !== 1 || $hour < $this->start || $hour >= $this->end) {
             throw UnknownSubject::hour($hour);
         }
     }
 
-    /** Відвести можна будь-кого, крім жертви, у будь-яке місце, у чверть години між початком і злочином. */
+    /** Anyone but the victim can be led anywhere, on a quarter hour between the start and the crime. */
     public function assertCanIntervene(string $personId, string $locationId, string $time): void
     {
         $this->assertCanAccuse($personId);
@@ -47,7 +47,7 @@ final readonly class CaseFile
         }
     }
 
-    /** Допитати можна будь-кого зі справи, крім жертви. */
+    /** Anyone in the case except the victim can be questioned. */
     public function assertCanQuestion(string $personId): void
     {
         $this->assertCanAccuse($personId);

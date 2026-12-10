@@ -148,7 +148,7 @@ final class DecoratorsTest extends TestCase
 
         self::assertCount(1, $logger->lines);
         self::assertStringContainsString('inputTokens', $logger->lines[0]);
-        self::assertStringNotContainsString('Кого ти бачила', $logger->lines[0]);
+        self::assertStringNotContainsString('Whom did you see', $logger->lines[0]);
     }
 
     public function test_metered_model_counts_successes_and_failures_and_still_throws(): void

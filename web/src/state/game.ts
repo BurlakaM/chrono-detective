@@ -22,11 +22,11 @@ interface Persisted {
 }
 
 export interface GameDeps {
-  /** Створює клієнт; токен береться зі стану гри. */
+  /** Creates a client; the token comes from the game state. */
   makeApi: (token: () => string | null) => GameApi
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
   listen: (subscription: Subscription, onData: (data: string) => void) => () => void
-  /** Інтервал запасного опитування, поки справа готується. */
+  /** Fallback polling interval while the case is being prepared. */
   pollMs?: number
 }
 
@@ -57,7 +57,7 @@ export function createGame(deps: GameDeps) {
   const branches = ref<Branch[]>([])
   const branchesLeft = ref(0)
   const branchEvidence = reactive<Record<string, Evidence>>({})
-  /** Яку історію дивимося: null означає основну. */
+  /** Which timeline is on screen: null means the main one. */
   const activeBranchId = ref<string | null>(null)
   const busy = ref(false)
   const thinking = ref(false)
@@ -132,7 +132,7 @@ export function createGame(deps: GameDeps) {
     }
   }
 
-  /** Чекаємо на world, поки справа готується або гілка ще проживається. */
+  /** Wait for world while the case is being prepared or a branch is still being played. */
   function needsWaiting(): boolean {
     return view.value?.status === 'preparing' || branches.value.some((b) => !b.ready)
   }
@@ -142,7 +142,7 @@ export function createGame(deps: GameDeps) {
     else stopWaiting()
   }
 
-  /** Чекає, поки світ відповість: Mercure, а для надійності ще й опитування. */
+  /** Waits for the world to answer: Mercure, plus polling to be safe. */
   async function waitForWorld(): Promise<void> {
     const id = caseId.value
     if (id === null || poller !== null) return
@@ -151,7 +151,7 @@ export function createGame(deps: GameDeps) {
       const subscription = await api.subscription(id)
       stopListening = deps.listen(subscription, () => void refresh())
     } catch {
-      // без Mercure вистачить опитування
+      // polling is enough without Mercure
     }
   }
 
@@ -215,7 +215,7 @@ export function createGame(deps: GameDeps) {
     }
   }
 
-  /** Утручання в минуле: world відгалузить історію й проживе її до кінця доби. */
+  /** Intervention in the past: world forks the timeline and lives it to the end of the day. */
   async function intervene(intervention: Intervention): Promise<void> {
     const id = caseId.value
     if (id === null) return

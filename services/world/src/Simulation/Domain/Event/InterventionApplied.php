@@ -8,7 +8,7 @@ use App\Shared\Domain\DomainEvent;
 use App\Shared\Domain\Payload;
 use App\Simulation\Domain\GameTime;
 
-/** Гравець утрутився в минуле: у цей момент персонаж опиняється в іншому місці. Є лише в гілках. */
+/** The player meddled with the past: at this moment the character ends up elsewhere. Exists in branches only. */
 final readonly class InterventionApplied implements DomainEvent
 {
     public function __construct(

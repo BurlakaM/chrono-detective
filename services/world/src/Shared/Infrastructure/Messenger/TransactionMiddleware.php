@@ -9,7 +9,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
 
-/** Кожна команда виконується в одній транзакції. Вбудований doctrine_transaction потребує ORM. */
+/** Every command runs in one transaction. The built-in doctrine_transaction needs the ORM. */
 final readonly class TransactionMiddleware implements MiddlewareInterface
 {
     public function __construct(private Connection $connection)

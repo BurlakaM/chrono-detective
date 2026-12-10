@@ -30,7 +30,7 @@ final readonly class InspectLocationHandler
         $file = $this->caseFiles->find($command->caseId) ?? throw RuleViolation::notReady();
         $file->assertCanInspect($command->locationId, $command->hour);
 
-        // Гілка має власні огляди, але бюджет оглядів спільний зі справою.
+        // A branch has its own inspections, but the inspection budget is shared with the case.
         $subjectId = $command->caseId;
         if ($command->branchId !== null) {
             $branch = $this->branches->find($command->caseId, $command->branchId);

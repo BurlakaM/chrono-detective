@@ -37,7 +37,7 @@ final class CaseWorldPersistenceTest extends KernelTestCase
         self::assertInstanceOf(MessageBusInterface::class, $commandBus);
         [$this->worlds, $this->connection, $this->commandBus] = [$worlds, $connection, $commandBus];
 
-        // Запобіжник: TRUNCATE дозволений лише в тестовій базі.
+        // Safety net: TRUNCATE is allowed in the test database only.
         self::assertStringEndsWith('_test', (string) $this->connection->getDatabase());
         $this->connection->executeStatement('TRUNCATE events, branches');
     }
@@ -129,7 +129,7 @@ final class CaseWorldPersistenceTest extends KernelTestCase
         self::assertIsString($json);
         $metadata = json_decode($json, true);
         self::assertIsArray($metadata);
-        // jsonb не зберігає порядок ключів.
+        // jsonb does not preserve key order.
         krsort($metadata);
 
         return $metadata;

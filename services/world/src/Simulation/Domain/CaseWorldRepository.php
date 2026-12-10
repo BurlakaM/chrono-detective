@@ -25,19 +25,19 @@ interface CaseWorldRepository
     public function history(CaseId $id): array;
 
     /**
-     * Відгалужує нову гілку від основної історії перед тіком $at і повертає світ на момент розгалуження.
-     * Батьківські події не копіюються: гілка читає їх з основного потоку.
+     * Forks a new branch from the main timeline before tick $at and returns the world at the fork.
+     * Parent events are not copied: the branch reads them from the main stream.
      *
      * @throws CaseNotFound
      * @throws InvalidIntervention
      */
     public function fork(CaseId $id, string $branchId, GameTime $at): CaseWorld;
 
-    /** Дописує власні події гілки. */
+    /** Appends the branch's own events. */
     public function saveBranch(CaseId $id, string $branchId, CaseWorld $world): void;
 
     /**
-     * Батьківські події до точки розгалуження, а за ними власні події гілки.
+     * Parent events up to the fork, followed by the branch's own events.
      *
      * @return non-empty-list<DomainEvent>
      *

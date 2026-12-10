@@ -11,7 +11,7 @@ use App\Llm\Domain\LanguageModel;
 use App\Llm\Domain\LanguageModelUnavailable;
 use Psr\Log\LoggerInterface;
 
-/** Лічильник токенів і час відповіді. Ключів і повних промптів у логах немає. */
+/** Token count and response time. Neither keys nor full prompts are logged. */
 final readonly class LoggingLanguageModel implements LanguageModel
 {
     public function __construct(private LanguageModel $inner, private LoggerInterface $logger)

@@ -16,7 +16,7 @@ use App\Simulation\Domain\Scenario\ScenarioCatalog;
 use App\Simulation\Domain\WitnessKnowledge;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-/** Гра замовила справу: проживаємо добу й віддаємо публічний запис. */
+/** The game ordered a case: live through the day and hand back the public record. */
 #[AsMessageHandler(bus: 'event.bus')]
 final readonly class CaseRequestedHandler
 {
@@ -35,7 +35,7 @@ final readonly class CaseRequestedHandler
     public function __invoke(IntegrationMessage $message): void
     {
         if ($message->type === InterventionRequestedHandler::REQUESTED) {
-            return; // це повідомлення для гілок; черга гри спільна
+            return; // meant for branches; the game queue is shared
         }
         if ($message->type !== self::REQUESTED) {
             throw new \UnexpectedValueException(\sprintf('Unexpected message type "%s".', $message->type));

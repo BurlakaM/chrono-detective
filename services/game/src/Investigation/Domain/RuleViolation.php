@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Investigation\Domain;
 
-/** Дія суперечить правилам гри в поточному стані (HTTP 409). */
+/** The action breaks the game rules in the current state (HTTP 409). */
 final class RuleViolation extends \DomainException
 {
     public static function notReady(): self

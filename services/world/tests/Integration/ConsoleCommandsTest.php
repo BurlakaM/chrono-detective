@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/** Воркери запускаються за іменем команди, тому перевіряємо, що вона справді зареєстрована. */
+/** Workers are started by command name, so check that it is really registered. */
 final class ConsoleCommandsTest extends KernelTestCase
 {
     public function test_outbox_relay_command_runs(): void

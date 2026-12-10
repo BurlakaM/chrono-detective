@@ -1,4 +1,4 @@
-# Лише DBAL: агрегати зберігаються в event store, ORM не використовуємо.
+# DBAL only: aggregates are stored in the event store, no ORM.
 doctrine:
     dbal:
         url: '%env(resolve:DATABASE_URL)%'

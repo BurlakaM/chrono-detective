@@ -42,14 +42,14 @@ final readonly class MercureCaseUpdates implements CaseUpdates
         try {
             $this->hub->publish(new Update(self::topic($caseId), json_encode($message, \JSON_THROW_ON_ERROR), private: true));
         } catch (\Throwable $e) {
-            // Хаб не повинен блокувати обробку повідомлень: клієнт має запасний опитувальний режим.
+            // The hub must not block message handling: the client falls back to polling.
             $this->logger->warning('Mercure publish failed.', ['caseId' => $caseId, 'error' => $e->getMessage()]);
         }
     }
 
     public function subscriptionFor(string $caseId): CaseSubscription
     {
-        // Хаб свій у кожній комірці, а токен підписника її не називає, тому комірка є в шляху.
+        // Each cell has its own hub and the subscriber token does not name it, so the path includes the cell.
         return new CaseSubscription('/cells/'.$this->cellId.self::HUB_PATH, self::topic($caseId), $this->tokens->subscriber([self::topic($caseId)]));
     }
 

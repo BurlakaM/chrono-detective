@@ -1,5 +1,5 @@
-# Спільне для всіх комірок: шлюз, фронтенд, спостереження. Мережі комірок створює compose.yaml,
-# тому спершу піднімаються комірки (.\dev.ps1 up робить це сам).
+# Shared by all cells: gateway, frontend, observability. compose.yaml creates the cell networks,
+# so the cells start first (.\dev.ps1 up does that for you).
 name: chrono-edge
 
 services:

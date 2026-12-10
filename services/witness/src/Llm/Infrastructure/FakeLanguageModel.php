@@ -9,15 +9,15 @@ use App\Llm\Domain\CompletionResult;
 use App\Llm\Domain\LanguageModel;
 
 /**
- * Модель без мережі для розробки й тестів. Знаходить у системному промпті рядки фактів
- * виду "[id] текст" і розповідає ті з них, чиї слова зустрічаються в останньому питанні.
+ * A model without network access for development and tests. It finds fact lines of the form
+ * "[id] text" in the system prompt and tells those whose words appear in the last question.
  */
 final class FakeLanguageModel implements LanguageModel
 {
     /** @var list<CompletionRequest> */
     public array $requests = [];
 
-    /** @param (\Closure(CompletionRequest): string)|null $responder підміна відповіді в тестах */
+    /** @param (\Closure(CompletionRequest): string)|null $responder replaces the answer in tests */
     public function __construct(private readonly ?\Closure $responder = null)
     {
     }

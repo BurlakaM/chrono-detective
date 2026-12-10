@@ -23,7 +23,7 @@ final readonly class HttpTruthOracle implements TruthOracle
 
     public function isCulprit(string $caseId, string $personId): bool
     {
-        // Таймаут обмежений: на час запиту тримаємо блокування рядка.
+        // The timeout is short: a row lock is held for the duration of the request.
         $response = $this->httpClient->request('POST', $this->worldUrl.'/internal/cases/'.$caseId.'/accusation', [
             'headers' => ['traceparent' => $this->trace->traceparent()],
             'json' => ['personId' => $personId],

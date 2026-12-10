@@ -6,7 +6,7 @@ namespace App\Interrogation\Application\Interrogate;
 
 use App\Interrogation\Domain\Mood;
 
-/** Що побачить той, хто питав. */
+/** What the person who asked gets to see. */
 final readonly class Testimony
 {
     /** @param list<array{id: string, time: string, locationId: string, text: string, summary: string}> $revealedFacts */

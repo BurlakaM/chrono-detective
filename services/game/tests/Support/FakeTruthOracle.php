@@ -6,7 +6,7 @@ namespace App\Tests\Support;
 
 use App\Investigation\Domain\TruthOracle;
 
-/** У прикладі з /contracts винна Іванна. */
+/** In the example from /contracts the culprit is Ivanna. */
 final readonly class FakeTruthOracle implements TruthOracle
 {
     public function isCulprit(string $caseId, string $personId): bool

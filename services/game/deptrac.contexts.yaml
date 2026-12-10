@@ -1,4 +1,4 @@
-# Контексти не імпортують код один одного. Шари всередині контексту перевіряє deptrac.yaml.
+# Contexts do not import each other's code. Layers inside a context are checked by deptrac.yaml.
 deptrac:
   paths: [./src]
   layers:

@@ -7,7 +7,7 @@ namespace App\Shared\Application\Messaging;
 interface Outbox
 {
     /**
-     * Записує повідомлення в тій самій транзакції, що й зміни стану.
+     * Stores the message in the same transaction as the state changes.
      *
      * @param array<mixed> $payload
      */

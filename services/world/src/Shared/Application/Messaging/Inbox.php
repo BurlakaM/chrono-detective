@@ -6,6 +6,6 @@ namespace App\Shared\Application\Messaging;
 
 interface Inbox
 {
-    /** @return bool false, якщо це повідомлення вже оброблене */
+    /** @return bool false if this message has already been processed */
     public function remember(IntegrationMessage $message): bool;
 }

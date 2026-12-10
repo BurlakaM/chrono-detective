@@ -84,7 +84,7 @@ h2 {
   gap: 14px;
 }
 
-/* Матеріали справи: незмінні факти, спільні для всіх історій, тому стоять над ними. */
+/* The case file: fixed facts shared by every timeline, so it sits above them. */
 .dossier {
   display: flex;
   flex-wrap: wrap;

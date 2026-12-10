@@ -15,13 +15,13 @@ use App\Shared\Domain\Payload;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/** Groq, OpenAI, OpenRouter, Ollama: усе, що розмовляє протоколом /chat/completions. */
+/** Groq, OpenAI, OpenRouter, Ollama: anything that speaks the /chat/completions protocol. */
 final readonly class OpenAiCompatibleModel implements LanguageModel
 {
     public const string STRICT = 'strict';
     public const string JSON_OBJECT = 'json_object';
 
-    /** Коди, якими Groq повідомляє, що модель зіпсувала власну відповідь: запит правильний, тож варто повторити. */
+    /** Codes by which Groq reports that the model spoiled its own answer: the request is fine, so retry. */
     private const array GENERATION_FAILURES = ['json_validate_failed', 'output_parse_failed', 'tool_use_failed'];
 
     public function __construct(
@@ -62,14 +62,14 @@ final readonly class OpenAiCompatibleModel implements LanguageModel
             throw InvalidModelOutput::generationFailed(\sprintf('HTTP 400 %s.', $code));
         }
         if ($status >= 400) {
-            // Ключ, модель чи параметри налаштовано неправильно: повтор не допоможе.
+            // The key, model or parameters are misconfigured: retrying will not help.
             throw InvalidModelOutput::because(\sprintf('the provider rejected the request with HTTP %d (%s).', $status, $this->errorCode($raw) ?? 'no code'));
         }
 
         return $this->parse($raw);
     }
 
-    /** Лише короткий код помилки: у решті тіла може бути згенерований текст, йому не місце в логах. */
+    /** Only the short error code: the rest of the body may hold generated text, which does not belong in logs. */
     private function errorCode(string $raw): ?string
     {
         $data = json_decode($raw, true);

@@ -56,7 +56,7 @@ switch ($Command) {
             Invoke-Cell 'cell-a' run --rm $s composer ci
             Invoke-Cell 'cell-a' run --rm --no-deps -v "$PSScriptRoot/infra:/infra:ro" $s sh /infra/check-arch-probe.sh
         }
-        # Фронтенд: типи, тести, збірка. node_modules лежать у томі, а не на диску Windows.
+        # Frontend: types, tests, build. node_modules live in a volume, not on the Windows disk.
         Invoke-Edge run --rm --no-deps web sh -c 'npm ci --no-audit --no-fund && npm run ci'
     }
     'fix' { foreach ($s in $services) { Invoke-Cell 'cell-a' run --rm --no-deps $s composer cs:fix } }

@@ -4,13 +4,13 @@ import type { CaseView, Evidence, Testimony } from '../src/api/types'
 import { createGame } from '../src/state/game'
 
 const file = {
-  title: 'Зупинений годинник',
+  title: 'The Stopped Clock',
   start: '08:00',
   end: '24:00',
-  locations: [{ id: 'library', name: 'Бібліотека' }],
+  locations: [{ id: 'library', name: 'Library' }],
   people: [
-    { id: 'matvii', name: 'Матвій' },
-    { id: 'olena', name: 'Олена' },
+    { id: 'matvii', name: 'Matvii' },
+    { id: 'olena', name: 'Olena' },
   ],
   victimId: 'matvii',
   crimeLocationId: 'workshop',
@@ -85,7 +85,7 @@ describe('game state', () => {
   it('keeps the thread, pins revealed facts once and persists them', async () => {
     const testimony: Testimony = {
       personId: 'olena',
-      reply: 'Бачила Тараса.',
+      reply: 'I saw Taras.',
       mood: 'calm',
       degraded: false,
       revealedFacts: [{ id: 'olena-1', time: '19:00', locationId: 'library', text: 'x', summary: 'y' }],
@@ -94,8 +94,8 @@ describe('game state', () => {
     await game.start()
     game.witnessId.value = 'olena'
 
-    await game.ask('Кого бачила?')
-    await game.ask('А ще?')
+    await game.ask('Whom did you see?')
+    await game.ask('Anyone else?')
 
     expect(game.chats.olena?.map((m) => m.from)).toEqual(['player', 'witness', 'player', 'witness'])
     expect(game.pinned.value).toHaveLength(1)
@@ -103,14 +103,14 @@ describe('game state', () => {
   })
 
   it('drops the unanswered question and shows the error when asking fails', async () => {
-    const { game } = setup({ ask: vi.fn().mockRejectedValue(new ApiError('Сервіс недоступний', 503)) })
+    const { game } = setup({ ask: vi.fn().mockRejectedValue(new ApiError('Service unavailable', 503)) })
     await game.start()
     game.witnessId.value = 'olena'
 
-    await game.ask('Привіт?')
+    await game.ask('Hello?')
 
     expect(game.chats.olena).toEqual([])
-    expect(game.error.value).toBe('Сервіс недоступний')
+    expect(game.error.value).toBe('Service unavailable')
     expect(game.thinking.value).toBe(false)
   })
 
@@ -152,7 +152,7 @@ describe('game state', () => {
     onData('{"type":"branch.ready","branchId":"b1"}')
     await vi.waitFor(() => expect(game.branches.value[0]?.ready).toBe(true))
 
-    api.branchEvidence.mockResolvedValue(branchSeen) // сервер уже знає про огляд
+    api.branchEvidence.mockResolvedValue(branchSeen) // the server already knows about the inspection
     game.activeBranchId.value = 'b1'
     game.selectedLocation.value = 'workshop'
     game.selectedHour.value = '21:00'

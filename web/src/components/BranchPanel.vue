@@ -29,11 +29,11 @@ const minute = ref('15')
 
 const candidates = computed(() => props.people.filter((p) => p.id !== props.victimId))
 const MINUTES = ['00', '15', '30', '45']
-/** Після злочину втручатися пізно. */
+/** Too late to intervene after the crime. */
 const selectableHours = computed(() => props.hours.filter((h) => h <= props.crimeTime))
 const time = computed(() => `${hour.value.slice(0, 2)}:${minute.value}`)
 const allowed = (moment: string): boolean => moment > props.start && moment <= props.crimeTime
-/** Хвилини, які разом із обраною годиною виходять за межі, недоступні. */
+/** Minutes that fall out of range with the chosen hour are disabled. */
 const minuteAllowed = (m: string): boolean => hour.value === '' || allowed(`${hour.value.slice(0, 2)}:${m}`)
 const valid = computed(() => personId.value !== '' && locationId.value !== '' && hour.value !== '' && allowed(time.value))
 
@@ -194,7 +194,7 @@ legend {
   position: relative;
   cursor: pointer;
 }
-/* Радіокнопка лишається для клавіатури й читачів екрана, але не видна. */
+/* The radio button stays for keyboards and screen readers, but is not visible. */
 .chip input {
   position: absolute;
   opacity: 0;

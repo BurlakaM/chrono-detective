@@ -60,7 +60,7 @@ final class InterrogationTest extends WebTestCase
         $this->deliverKnowledge();
         $witness = $this->firstWitness();
 
-        $testimony = $this->ask($witness['personId'], 'Скажи, кого ти бачила?');
+        $testimony = $this->ask($witness['personId'], 'Tell me, whom did you see?');
 
         self::assertFalse($testimony->degraded);
         self::assertSame(1, $this->scalar('SELECT count(*) FROM statements'));
@@ -75,8 +75,8 @@ final class InterrogationTest extends WebTestCase
         $this->deliverKnowledge();
         $personId = $this->firstWitness()['personId'];
 
-        $this->ask($personId, 'Привіт, розкажи про свій вечір');
-        $this->ask($personId, 'А що було потім?');
+        $this->ask($personId, 'Hello, tell me about your evening');
+        $this->ask($personId, 'And what happened next?');
 
         self::assertSame(2, $this->scalar('SELECT count(*) FROM statements'));
     }
@@ -86,14 +86,14 @@ final class InterrogationTest extends WebTestCase
         $this->deliverKnowledge();
         $url = '/internal/cases/'.self::CASE_ID.'/witnesses/'.$this->firstWitness()['personId'].'/questions';
 
-        $this->client->jsonRequest('POST', $url, ['question' => 'Що ти робила ввечері?']);
+        $this->client->jsonRequest('POST', $url, ['question' => 'What did you do in the evening?']);
         self::assertResponseIsSuccessful();
         self::assertJson((string) $this->client->getResponse()->getContent());
 
         $this->client->jsonRequest('POST', $url, ['question' => '']);
         self::assertResponseStatusCodeSame(422);
 
-        $this->client->jsonRequest('POST', '/internal/cases/'.self::CASE_ID.'/witnesses/nobody/questions', ['question' => 'Привіт?']);
+        $this->client->jsonRequest('POST', '/internal/cases/'.self::CASE_ID.'/witnesses/nobody/questions', ['question' => 'Hello?']);
         self::assertResponseStatusCodeSame(404);
         self::assertStringContainsString('problem+json', (string) $this->client->getResponse()->headers->get('Content-Type'));
     }

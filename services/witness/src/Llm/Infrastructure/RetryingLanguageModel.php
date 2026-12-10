@@ -9,10 +9,10 @@ use App\Llm\Domain\CompletionResult;
 use App\Llm\Domain\LanguageModel;
 use App\Llm\Domain\LanguageModelUnavailable;
 
-/** Повторює виклик після збою, поважаючи заголовок retry-after. Довге очікування не терпимо. */
+/** Repeats a call after a failure, honouring retry-after. Long waits are not tolerated. */
 final readonly class RetryingLanguageModel implements LanguageModel
 {
-    /** @param (\Closure(int): void)|null $sleep пауза в секундах; у тестах підміняється */
+    /** @param (\Closure(int): void)|null $sleep pause in seconds; replaced in tests */
     public function __construct(
         private LanguageModel $inner,
         private int $maxRetries = 2,

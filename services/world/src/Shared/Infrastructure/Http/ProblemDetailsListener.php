@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 
-/** Усі помилки API у форматі application/problem+json. */
+/** All API errors use application/problem+json. */
 #[AsEventListener]
 final readonly class ProblemDetailsListener
 {
@@ -42,7 +42,7 @@ final readonly class ProblemDetailsListener
             [
                 'title' => Response::$statusTexts[$status] ?? 'Error',
                 'status' => $status,
-                // Внутрішні деталі назовні не віддаємо.
+                // Internal details are not exposed.
                 'detail' => $status < 500 ? $error->getMessage() : null,
             ],
             $status,

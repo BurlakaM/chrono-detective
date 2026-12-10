@@ -26,7 +26,7 @@ final readonly class RegisterPlayerController
     public function __invoke(): JsonResponse
     {
         $playerId = Uuid::v7()->toRfc4122();
-        // Префікс називає комірку, де живе гравець: за ним шлюз маршрутизує всі його запити.
+        // The prefix names the player's cell: the gateway routes all of their requests by it.
         $token = $this->cellId.'.'.bin2hex(random_bytes(32));
         $this->commandBus->dispatch(new RegisterPlayerCommand($playerId, $token));
 

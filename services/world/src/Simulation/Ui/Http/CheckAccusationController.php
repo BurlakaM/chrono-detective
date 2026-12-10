@@ -12,7 +12,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Внутрішній endpoint для game. Назовні world не відкритий. */
+/** Internal endpoint for game. World is not exposed. */
 final readonly class CheckAccusationController
 {
     public function __construct(

@@ -23,7 +23,7 @@ final readonly class YamlScenarioCatalog implements ScenarioCatalog
 
     public function get(string $scenarioId): Scenario
     {
-        // Ідентифікатор приходить ззовні, тому не даємо вийти за межі каталогу.
+        // The id comes from outside, so do not let it escape the directory.
         $path = $this->directory.'/'.$scenarioId.'.yaml';
         if (preg_match('/^[a-z0-9_-]+$/', $scenarioId) !== 1 || !is_file($path)) {
             throw InvalidScenario::unknown($scenarioId);

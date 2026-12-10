@@ -1,4 +1,4 @@
-# Спільний образ для всіх PHP-сервісів. Контекст збірки: каталог сервісу.
+# One image for all PHP services. Build context: the service directory.
 FROM composer:2.11.3 AS composer
 
 FROM dunglas/frankenphp:1.14.1-php8.4-alpine AS base

@@ -135,7 +135,7 @@ watch(
   margin: 0;
   color: var(--muted);
 }
-/* Поле й кнопка виглядають як один елемент: рамка спільна, підсвічується разом. */
+/* The field and the button look like one control: a shared frame that lights up as a whole. */
 .ask {
   display: flex;
   gap: 6px;

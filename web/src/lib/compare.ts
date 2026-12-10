@@ -4,7 +4,7 @@ import { hourOf } from './time'
 export interface Difference {
   locationId: string
   hour: string
-  /** У якій з історій цю годину ще не оглянуто: порівнювати нема з чим. */
+  /** In which timeline this hour has not been inspected yet: nothing to compare with. */
   missing: 'main' | 'branch' | null
   onlyMain: Observation[]
   onlyBranch: Observation[]
@@ -19,8 +19,8 @@ function within(evidence: Evidence, locationId: string, hour: string): Observati
 }
 
 /**
- * Порівнює дві історії там, де гравець дивився. Повертає лише те, що не збігається:
- * різницю в спостереженнях або година, яку оглянуто лише в одній історії.
+ * Compares two timelines where the player has looked. Returns only what differs:
+ * a difference in observations, or an hour inspected in one timeline only.
  */
 export function compareTimelines(main: Evidence, branch: Evidence): Difference[] {
   const seenMain = new Set(main.inspections.map((i) => slot(i.locationId, i.hour)))

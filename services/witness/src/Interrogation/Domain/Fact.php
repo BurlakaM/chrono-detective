@@ -6,7 +6,7 @@ namespace App\Interrogation\Domain;
 
 use App\Shared\Domain\Payload;
 
-/** Один факт, який персонаж пам'ятає. Текст для промпту й короткий виклад для гравця зібрані зі знань світу. */
+/** One fact a character remembers. The prompt text and the short summary for the player come from world knowledge. */
 final readonly class Fact
 {
     public function __construct(

@@ -22,9 +22,9 @@ final readonly class OutboxRelay
     }
 
     /**
-     * Доставка щонайменше раз: published_at ставиться лише після підтвердження брокера.
+     * At-least-once delivery: published_at is set only after the broker confirms.
      *
-     * @return int скільки повідомлень відправлено
+     * @return int number of messages sent
      */
     public function relayBatch(int $limit = 50): int
     {
@@ -45,7 +45,7 @@ final readonly class OutboxRelay
                         ['error' => $e->getMessage(), 'id' => $row['id']],
                     );
 
-                    // Не перескакуємо через повідомлення, щоб зберегти порядок.
+                    // Do not skip over a message, to keep the order.
                     break;
                 }
 

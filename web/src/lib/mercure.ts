@@ -2,9 +2,9 @@ import type { Subscription } from '../api/types'
 import { SseParser } from './sse'
 
 /**
- * Слухає хаб Mercure через fetch: EventSource не вміє заголовок Authorization,
- * а хаб 1.x приймає токен лише в заголовку чи cookie.
- * Повертає функцію, що зупиняє підписку.
+ * Listens to the Mercure hub with fetch: EventSource cannot send an Authorization header,
+ * and a 1.x hub accepts the token only in a header or a cookie.
+ * Returns a function that stops the subscription.
  */
 export function listen(
   subscription: Subscription,
@@ -30,7 +30,7 @@ export function listen(
         for (const event of parser.push(value)) onData(event.data)
       }
     } catch {
-      // обрив чи зупинка: клієнт має запасне опитування
+      // dropped or stopped: the client falls back to polling
     }
   })()
 

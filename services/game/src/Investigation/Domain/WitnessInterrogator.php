@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Investigation\Domain;
 
-/** Допит свідка: його знає сервіс witness, а не game. */
+/** Questioning a witness: the witness service knows them, not game. */
 interface WitnessInterrogator
 {
     /** @throws UnknownSubject */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Investigation\Domain;
 
-/** Гравець назвав місце, час чи людину, яких у справі немає (HTTP 422). */
+/** The player named a place, time or person that is not in the case (HTTP 422). */
 final class UnknownSubject extends \DomainException
 {
     public static function location(string $id): self

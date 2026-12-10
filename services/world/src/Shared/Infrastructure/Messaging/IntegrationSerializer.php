@@ -12,7 +12,7 @@ use Symfony\Component\Messenger\Exception\MessageDecodingFailedException;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Transport\Serialization\SerializerInterface;
 
-/** JSON без імен PHP-класів, щоб сервіси не залежали від коду один одного. */
+/** JSON without PHP class names, so services do not depend on each other's code. */
 final readonly class IntegrationSerializer implements SerializerInterface
 {
     private const string RETRY_HEADER = 'x-retry-count';
@@ -39,7 +39,7 @@ final readonly class IntegrationSerializer implements SerializerInterface
 
         $retries = (int) ($encodedEnvelope['headers'][self::RETRY_HEADER] ?? 0);
 
-        // Лічильник спроб має пережити брокер, інакше retry не закінчиться.
+        // The attempt counter must survive the broker, otherwise retries never end.
         return new Envelope($message, $retries > 0 ? [new RedeliveryStamp($retries)] : []);
     }
 

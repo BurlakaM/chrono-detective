@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Investigation\Domain;
 
-/** Сповіщення гравця про зміни у справі, щоб клієнту не доводилося опитувати сервер. */
+/** Tells the player about changes in a case, so the client does not have to poll. */
 interface CaseUpdates
 {
-    /** Сповіщення не гарантоване: клієнт має вміти дізнатися стан і без нього. */
+    /** Delivery is not guaranteed: the client must be able to learn the state without it. */
     public function opened(string $caseId): void;
 
-    /** Гілку прожито до кінця доби: її можна оглядати. */
+    /** The branch has been played to the end of the day and can be inspected. */
     public function branchReady(string $caseId, string $branchId): void;
 
-    /** Токен підписки на зміни саме цієї справи. */
+    /** A token for subscribing to changes of this case only. */
     public function subscriptionFor(string $caseId): CaseSubscription;
 }

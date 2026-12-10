@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Application\Messaging;
 
-/** Конверт міжсервісного повідомлення. Формати описані прикладами в /contracts. */
+/** Envelope of a message between services. The formats are shown by the examples in /contracts. */
 final readonly class IntegrationMessage
 {
     /** @param array<mixed> $payload */

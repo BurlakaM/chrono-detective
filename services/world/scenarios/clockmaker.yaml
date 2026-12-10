@@ -1,7 +1,7 @@
-# Справа годинникаря. Час лягає на сітку 15 хвилин.
-# У момент злочину ніхто за розкладом не може опинитися на місці злочину.
-# evening: що людина робить у момент злочину залежно від того, де вона. Свідки пам'ятають це однаково,
-# тож за самим спогадом винного не відрізнити. Заняття винного там, де алібі, має збігатися з алібі.
+# The clockmaker's case. Times sit on a 15-minute grid.
+# At the moment of the crime no schedule can put anyone at the crime scene.
+# evening: what a person does at the moment of the crime, depending on where they are. Witnesses remember it alike,
+# so the memory alone does not give the culprit away. The culprit's activity at the alibi place must match the alibi.
 id: clockmaker
 title: "The Stopped Clock"
 start: "08:00"
@@ -90,12 +90,12 @@ crime:
             olena: "weighed out an extra dose of powder and left it out of the logbook"
             taras: "slipped an IOU into an inner pocket"
             ivanna: "took a key with a brass tag from the archive"
-    # Що знаходять на місці злочину, залежно від того, хто винен.
+    # What is found at the crime scene, depending on who is guilty.
     traces:
         olena: "a cup with a white residue at the bottom stands on the workbench"
         taras: "a torn piece of an IOU lies under the workbench"
         ivanna: "a key with a brass tag is stuck in the door lock"
-    # Що скаже про 21:15 той, хто винен.
+    # What the culprit will say about 21:15.
     alibis:
         olena: { at: "21:15", location: library, activity: "finishing an old newspaper" }
         taras: { at: "21:15", location: tavern, activity: "pouring drinks for late guests" }

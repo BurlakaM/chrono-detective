@@ -12,8 +12,8 @@ messenger:
                 - App\Shared\Infrastructure\Messenger\TransactionMiddleware
 
     transports:
-        # Видавець теж оголошує чергу одержувача: інакше брокер відкине повідомлення,
-        # якщо одержувач ще жодного разу не стартував.
+        # The publisher declares the receiver's queue too: otherwise the broker drops the message
+        # when the receiver has never started.
         outgoing:
             dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
             serializer: App\Shared\Infrastructure\Messaging\IntegrationSerializer

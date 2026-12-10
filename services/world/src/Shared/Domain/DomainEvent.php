@@ -6,7 +6,7 @@ namespace App\Shared\Domain;
 
 interface DomainEvent
 {
-    /** Стабільна назва з версією, саме вона зберігається в event store. */
+    /** Stable versioned name, this is what the event store keeps. */
     public static function eventType(): string;
 
     /** @return array<string, mixed> */

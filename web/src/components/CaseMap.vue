@@ -7,7 +7,7 @@ const props = defineProps<{
   locations: Location[]
   crimeLocationId: string
   selected: string | null
-  /** Скільки спостережень уже є в місці на вибрану годину. */
+  /** How many observations the place already has for the selected hour. */
   counts: Record<string, number>
 }>()
 

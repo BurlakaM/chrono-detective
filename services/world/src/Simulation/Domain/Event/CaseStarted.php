@@ -10,8 +10,8 @@ use App\Simulation\Domain\CaseId;
 use App\Simulation\Domain\Scenario\Scenario;
 
 /**
- * Містить увесь сценарій: потік самодостатній, і правка YAML не змінює вже розпочаті справи.
- * culpritId — це розгадка, тому подію не можна віддавати за межі world як є.
+ * Holds the whole scenario: the stream is self-contained, so editing the YAML does not change running cases.
+ * culpritId is the solution, so this event must not leave world as it is.
  */
 final readonly class CaseStarted implements DomainEvent
 {

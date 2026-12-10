@@ -20,7 +20,7 @@ final readonly class SubscribeToCaseHandler
     /** @return array<string, string> */
     public function __invoke(SubscribeToCaseQuery $query): array
     {
-        // Підписатися можна лише на власну справу.
+        // A player may subscribe to their own case only.
         $this->investigations->get($query->caseId, $query->playerId);
         $subscription = $this->updates->subscriptionFor($query->caseId);
 

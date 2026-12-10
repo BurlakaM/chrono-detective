@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Llm\Domain;
 
-/** Модель не відповіла: мережа, ліміти, помилка сервера. Можна спробувати пізніше. */
+/** The model did not answer: network, limits, server error. It is worth trying later. */
 final class LanguageModelUnavailable extends \RuntimeException
 {
     private function __construct(string $message, public readonly ?int $retryAfterSeconds)

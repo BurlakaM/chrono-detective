@@ -11,10 +11,10 @@ use App\Simulation\Domain\GameTime;
 final readonly class CrimePlan
 {
     /**
-     * @param non-empty-list<string> $suspects     один із них стане злочинцем, вибір залежить від seed
-     * @param array<string, string>  $preparations suspectId => що підозрюваний робить, готуючись
-     * @param array<string, string>  $traces       suspectId => слід на місці злочину
-     * @param array<string, Alibi>   $alibis       suspectId => що він скаже про момент злочину
+     * @param non-empty-list<string> $suspects     one of them becomes the culprit, the seed decides
+     * @param array<string, string>  $preparations suspectId => what the suspect does while preparing
+     * @param array<string, string>  $traces       suspectId => trace left at the crime scene
+     * @param array<string, Alibi>   $alibis       suspectId => what they say about the moment of the crime
      */
     private function __construct(
         public string $victimId,

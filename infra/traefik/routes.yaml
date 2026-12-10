@@ -1,8 +1,8 @@
-# Шлюз і маршрутизатор комірок. Назовні відкриті лише game (API і хаб Mercure) та web.
+# Gateway and cell router. Only game (API and Mercure hub) and web are exposed.
 #
-# Гравець живе в одній комірці, і її назва стоїть на початку його токена (cell-a.<hex>), тому маршрутизація
-# не потребує ні бази, ні окремого сервісу. Запити без токена (реєстрація) йдуть у будь-яку здорову комірку.
-# Нова комірка: по роутеру й сервісу тут, мережа в compose.edge.yaml і ціль у Prometheus.
+# A player lives in one cell, and its name starts the player's token (cell-a.<hex>), so routing needs
+# neither a database nor a separate service. Requests without a token (registration) go to any healthy cell.
+# A new cell: a router and a service here, a network in compose.edge.yaml and a target in Prometheus.
 http:
   routers:
     cell-a:
@@ -15,7 +15,7 @@ http:
       entryPoints: [web]
       service: game-cell-b
       priority: 30
-    # Токен підписника Mercure комірку не називає, тому вона в шляху.
+    # The Mercure subscriber token does not name the cell, so the path does.
     hub-cell-a:
       rule: PathPrefix(`/cells/cell-a/.well-known/mercure`)
       entryPoints: [web]
@@ -54,7 +54,7 @@ http:
       loadBalancer:
         servers:
           - url: http://game-cell-b:8000
-    # Нові гравці: зупинена комірка вибуває з пулу за перевіркою здоров'я.
+    # New players: a stopped cell leaves the pool through the health check.
     game-any:
       loadBalancer:
         healthCheck:

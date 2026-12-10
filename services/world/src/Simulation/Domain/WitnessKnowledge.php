@@ -12,9 +12,9 @@ use App\Simulation\Domain\Scenario\Location;
 use App\Simulation\Domain\Scenario\Person;
 
 /**
- * Що кожен персонаж знає й може розповісти: власні дії та те, кого він бачив.
- * Кожен пам'ятає, де був і що робив у момент злочину. Злочинець замість правди отримує легенду тієї самої
- * форми: ні свідок, ні гравець за самим спогадом її не відрізнить.
+ * What each character knows and can tell: their own actions and whom they saw.
+ * Everyone remembers where they were and what they did at the moment of the crime. The culprit gets an alibi of the
+ * same shape instead of the truth: neither a witness nor the player can tell it apart by the memory alone.
  */
 final readonly class WitnessKnowledge
 {
@@ -63,7 +63,7 @@ final readonly class WitnessKnowledge
         $crime = $scenario->crime;
         $isCulprit = $person->id === $started->culpritId;
 
-        // Час, коли розпочався "темний" проміжок на місці злочину.
+        // The moment the "dark" interval at the crime scene begins.
         $dark = static fn (string $locationId, int $minutes): bool => $locationId === $crime->locationId && $minutes >= $crime->at->minutes;
 
         $facts = [];
@@ -80,7 +80,7 @@ final readonly class WitnessKnowledge
             ];
         }
 
-        // Спогад про момент злочину є в кожного: інакше той, хто його має, і є винний.
+        // Everyone remembers the moment of the crime: otherwise whoever does would be the culprit.
         $alibi = $isCulprit ? ($crime->alibis[$person->id] ?? null) : null;
         $whereabouts = $isCulprit ? $alibi?->locationId : self::locationAt($person->id, $crime->at->minutes, $history, $scenario->start->minutes, $scenario->end->minutes);
         if ($whereabouts !== null) {
@@ -133,7 +133,7 @@ final readonly class WitnessKnowledge
     /**
      * @param list<DomainEvent> $history
      *
-     * @return array<string, array{int, string, string|null}> ключ => [хвилини, місце, дія]
+     * @return array<string, array{int, string, string|null}> key => [minutes, place, action]
      */
     private static function ownMoments(string $personId, array $history): array
     {
@@ -154,11 +154,11 @@ final readonly class WitnessKnowledge
     }
 
     /**
-     * Зустрічі: хто опинився в одному місці з персонажем і коли (на момент, коли пізніший із двох прийшов).
+     * Meetings: who shared a place with the character and when (when the later of the two arrived).
      *
      * @param list<DomainEvent> $history
      *
-     * @return array<string, array{int, string, string}> ключ => [хвилини, місце, кого побачив]
+     * @return array<string, array{int, string, string}> key => [minutes, place, whom they saw]
      */
     private static function sightings(string $personId, array $history, int $dayStart, int $dayEnd): array
     {
@@ -186,7 +186,7 @@ final readonly class WitnessKnowledge
     /**
      * @param list<DomainEvent> $history
      *
-     * @return array<string, list<array{int, int, string}>> personId => проміжки [від, до, місце]
+     * @return array<string, list<array{int, int, string}>> personId => intervals [from, to, place]
      */
     private static function stays(array $history, int $dayStart, int $dayEnd): array
     {

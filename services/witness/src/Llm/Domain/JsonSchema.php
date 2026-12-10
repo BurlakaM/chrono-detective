@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Llm\Domain;
 
 /**
- * Схема відповіді. Для strict-режиму Groq усі поля мають бути в required,
- * а в кожному об'єкта має стояти additionalProperties: false.
+ * Response schema. Groq strict mode requires every field in `required`
+ * and additionalProperties: false on every object.
  */
 final readonly class JsonSchema
 {

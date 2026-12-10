@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Shared\Infrastructure\Tracing;
 
 /**
- * Ідентифікатор трасування поточного запиту чи повідомлення (формат W3C Trace Context: 32 hex).
- * Він проходить HTTP, outbox і RabbitMQ, тож один шлях гравця видно в логах усіх сервісів.
+ * Trace identifier of the current request or message (W3C Trace Context format: 32 hex).
+ * It travels through HTTP, the outbox and RabbitMQ, so one player action shows up in the logs of all services.
  */
 final class TraceContext
 {
@@ -15,7 +15,7 @@ final class TraceContext
 
     private ?string $traceId = null;
 
-    /** Початок вхідного HTTP-запиту: продовжуємо чужий трейс або починаємо новий. */
+    /** Start of an incoming HTTP request: continue the caller's trace or start a new one. */
     public function beginFromHeader(?string $traceparent): void
     {
         $matches = [];
@@ -23,7 +23,7 @@ final class TraceContext
         $this->join($found);
     }
 
-    /** Початок обробки повідомлення, яке принесло свій trace id. */
+    /** Start of handling a message that brought its own trace id. */
     public function join(?string $traceId): void
     {
         $valid = $traceId !== null && preg_match(self::ID, $traceId) === 1 && $traceId !== str_repeat('0', 32);
@@ -40,13 +40,13 @@ final class TraceContext
         return $this->traceId;
     }
 
-    /** Поза запитом (консольна команда) трейс створюється при першому зверненні. */
+    /** Outside a request (console command) the trace is created on first use. */
     public function traceId(): string
     {
         return $this->traceId ??= bin2hex(random_bytes(16));
     }
 
-    /** Заголовок для внутрішніх HTTP-викликів: наступний сервіс продовжить той самий трейс. */
+    /** Header for internal HTTP calls: the next service continues the same trace. */
     public function traceparent(): string
     {
         return \sprintf('00-%s-%s-01', $this->traceId(), bin2hex(random_bytes(8)));

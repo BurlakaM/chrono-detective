@@ -3,7 +3,7 @@ export interface Point {
   y: number
 }
 
-/** Розташування відомих локацій на карті міста (в одиницях viewBox 600×380). */
+/** Positions of the known locations on the town map (in 600×380 viewBox units). */
 const KNOWN: Record<string, Point> = {
   square: { x: 300, y: 190 },
   workshop: { x: 470, y: 90 },
@@ -13,7 +13,7 @@ const KNOWN: Record<string, Point> = {
   houses: { x: 300, y: 60 },
 }
 
-/** Відомі локації стоять на своїх місцях, невідомі розкладаються по колу. */
+/** Known locations have fixed positions, unknown ones are laid out in a circle. */
 export function layoutLocations(ids: string[]): Record<string, Point> {
   const result: Record<string, Point> = {}
   const unknown = ids.filter((id) => !(id in KNOWN))

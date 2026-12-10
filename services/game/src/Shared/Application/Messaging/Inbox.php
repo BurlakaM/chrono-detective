@@ -6,9 +6,9 @@ namespace App\Shared\Application\Messaging;
 
 interface Inbox
 {
-    /** @return bool false, якщо це повідомлення вже оброблене */
+    /** @return bool false if this message has already been processed */
     public function remember(IntegrationMessage $message): bool;
 
-    /** @return iterable<string, array<mixed>> caseId => тіло, у порядку отримання */
+    /** @return iterable<string, array<mixed>> caseId => body, in the order received */
     public function received(string $type): iterable;
 }

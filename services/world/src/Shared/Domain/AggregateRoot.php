@@ -27,7 +27,7 @@ abstract class AggregateRoot
         return $aggregate;
     }
 
-    /** Кількість уже збережених подій. */
+    /** Number of events already stored. */
     public function version(): int
     {
         return $this->version;

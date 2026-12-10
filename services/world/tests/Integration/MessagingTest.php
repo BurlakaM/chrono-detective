@@ -128,7 +128,7 @@ final class MessagingTest extends WebTestCase
             }
         };
         self::assertSame(0, (new OutboxRelay($this->connection, $broken, new NullLogger()))->relayBatch());
-        // Після першої помилки решту не чіпаємо, щоб зберегти порядок.
+        // After the first error leave the rest alone, to keep the order.
         self::assertSame(2, $this->scalar('SELECT count(*) FROM outbox WHERE published_at IS NULL'));
         self::assertSame(1, $this->scalar('SELECT sum(attempts) FROM outbox'));
 

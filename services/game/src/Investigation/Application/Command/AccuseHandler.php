@@ -22,7 +22,7 @@ final readonly class AccuseHandler
 
     public function __invoke(AccuseCommand $command): void
     {
-        // Рядок заблокований, тому два одночасні звинувачення не пройдуть.
+        // The row is locked, so two simultaneous accusations cannot both pass.
         $investigation = $this->investigations->getForUpdate($command->caseId, $command->playerId);
         $investigation->assertOpen();
         ($this->caseFiles->find($command->caseId) ?? throw RuleViolation::notReady())

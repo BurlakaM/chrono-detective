@@ -23,7 +23,7 @@ final readonly class AskWitnessHandler
     /** @return array<string, mixed> */
     public function __invoke(AskWitnessQuery $query): array
     {
-        // Без блокування рядка: відповідь моделі може тривати секунди.
+        // No row lock: the model may take seconds to answer.
         $this->investigations->get($query->caseId, $query->playerId)->assertOpen();
         ($this->caseFiles->find($query->caseId) ?? throw RuleViolation::notReady())->assertCanQuestion($query->personId);
 

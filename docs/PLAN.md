@@ -1,48 +1,48 @@
-# ChronoDetective: план реалізації
+# ChronoDetective: implementation plan
 
-Станом на 2026-12-10. Правила коду: [CODING_RULES.md](CODING_RULES.md).
+As of 2026-12-10. Coding rules: [CODING_RULES.md](CODING_RULES.md).
 
-## 1. Що будуємо
+## 1. What we are building
 
-Детектив із машиною часу. У містечку живуть персонажі, стається злочин. Гравець перемотує час, збирає докази, допитує свідків і називає винного. Він може втрутитися в минуле й отримати альтернативну гілку подій.
+A detective game with a time machine. Characters live in a small town, and a crime happens. The player rewinds time, collects evidence, questions witnesses and names the culprit. They can intervene in the past and get an alternative branch of events.
 
-**Мова гри:** англійська (інтерфейс, сценарій, відповіді свідків): так немає проблем із родом і відмінками, які модель плутала українською. Документація й коментарі лишаються українською.
+**Game language:** English (interface, scenario, witness answers): this avoids the gender and case errors the model made in Ukrainian.
 
-**Головне правило гри:** правду визначає симуляція, а не LLM. Модель лише озвучує те, що персонаж знає.
+**The main rule of the game:** the simulation decides what is true, not the LLM. The model only voices what a character knows.
 
-**MVP:** одна справа, 5 персонажів, 6 локацій, одна доба ігрового часу, допит свідків, звинувачення. Без гілок часу (вони на етапі 5).
+**MVP:** one case, 5 characters, 6 locations, one day of game time, witness interrogation, accusation. No time branches (they come in stage 5).
 
-## 2. Стек
+## 2. Stack
 
-| Що | Вибір |
+| What | Choice |
 |---|---|
-| Мова, фреймворк | PHP 8.4, Symfony 8.2 |
-| Сервер | FrankenPHP (з вбудованим Mercure) |
-| Дані | PostgreSQL (події, outbox, проєкції) |
-| Черги | RabbitMQ + Symfony Messenger |
-| Кеш, rate limit | Redis |
-| Шлюз | Traefik |
-| LLM | Groq через власну абстракцію |
-| Фронтенд | Vue 3 + TypeScript |
-| Якість | PHPStan 2, PHP-CS-Fixer, Deptrac, PHPUnit |
-| Спостереження | власний trace id (W3C `traceparent`), Prometheus + Grafana ([ADR 0003](adr/0003-observability.md)) |
-| Запуск | Docker Compose: дві комірки й спільний шлюз |
+| Language, framework | PHP 8.4, Symfony 8.2 |
+| Server | FrankenPHP (with built-in Mercure) |
+| Data | PostgreSQL (events, outbox, projections) |
+| Queues | RabbitMQ + Symfony Messenger |
+| Cache, rate limit | Redis |
+| Gateway | Traefik |
+| LLM | Groq through our own abstraction |
+| Frontend | Vue 3 + TypeScript |
+| Quality | PHPStan 2, PHP-CS-Fixer, Deptrac, PHPUnit |
+| Observability | our own trace id (W3C `traceparent`), Prometheus + Grafana ([ADR 0003](adr/0003-observability.md)) |
+| Runtime | Docker Compose: two cells and a shared gateway |
 
-- Локальний PHP в OSPanel має версію 8.2, а Symfony 8.2 вимагає 8.4. Тому все запускається в Docker, OSPanel не потрібен.
-- Symfony 8.2 підтримується до липня 2027. Далі оновлення на 8.3 і 8.4 LTS.
-- API Platform і gRPC у MVP не беремо: API малий, а звичайні контролери краще показують CQRS.
+- The local PHP in OSPanel is 8.2, while Symfony 8.2 requires 8.4. So everything runs in Docker and OSPanel is not needed.
+- Symfony 8.2 is supported until July 2027. After that, upgrade to 8.3 and 8.4 LTS.
+- API Platform and gRPC are not in the MVP: the API is small, and plain controllers show CQRS better.
 
-## 3. Архітектура
+## 3. Architecture
 
-### 3.1 Сервіси
+### 3.1 Services
 
-| Сервіс | Відповідає за | Модель даних |
+| Service | Responsible for | Data model |
 |---|---|---|
-| `world` | симуляція, event store, гілки часу | Event Sourcing |
-| `witness` | пам'ять персонажів, допит, LLM | звичайні таблиці + події відповідей |
-| `game` | гравці, справи, докази, звинувачення, API для фронту | CQRS-проєкції |
+| `world` | simulation, event store, time branches | Event Sourcing |
+| `witness` | character memory, interrogation, LLM | ordinary tables + answer events |
+| `game` | players, cases, evidence, accusations, API for the frontend | CQRS projections |
 
-Кожен сервіс має власну базу (на старті окремі бази в одному PostgreSQL). Сервіси не читають чужі таблиці.
+Each service has its own database (at first separate databases in one PostgreSQL). Services do not read each other's tables.
 
 ```
 Vue ──> Traefik ──> game ──HTTP──> witness ──> LLM (Groq)
@@ -52,53 +52,53 @@ Vue ──> Traefik ──> game ──HTTP──> witness ──> LLM (Groq)
                            world (event store + outbox)
 ```
 
-Допит і перевірка звинувачення йдуть синхронним HTTP-запитом, бо гравець чекає на відповідь. Усе інше передається подіями.
+Interrogation and the accusation check are synchronous HTTP calls, because the player waits for the answer. Everything else travels as events.
 
 ### 3.2 Cells
 
-**Cell** це повна копія стека (3 сервіси, бази, черги), яка обслуговує багато справ. Окрема копія на кожну справу коштувала б надто дорого.
+A **cell** is a full copy of the stack (3 services, databases, queues) that serves many cases. A separate copy per case would cost too much.
 
-- З першого дня кожне повідомлення несе `cell_id` і `case_id`.
-- Етапи 0–6 працюють з однією коміркою.
-- Етап 7 піднімає другу (`docker compose -p cell-b`); шлюз маршрутизує за токеном гравця (див. [ADR 0004](adr/0004-cells.md)).
+- From day one every message carries `cell_id` and `case_id`.
+- Stages 0–6 work with one cell.
+- Stage 7 starts a second one (`docker compose -p cell-b`); the gateway routes by the player's token (see [ADR 0004](adr/0004-cells.md)).
 
 ### 3.3 Event store
 
-Власна тонка реалізація на DBAL (для навчання; готова альтернатива: `patchlevel/event-sourcing`).
+Our own thin implementation on DBAL (for learning; a ready-made alternative: `patchlevel/event-sourcing`).
 
 ```
 events(global_position, stream_id, version, event_type, payload jsonb,
        metadata jsonb, occurred_at, UNIQUE(stream_id, version))
 outbox(id, event_type, payload, created_at, published_at, attempts)
-inbox(message_id PRIMARY KEY, processed_at)   -- у споживачів
+inbox(message_id PRIMARY KEY, processed_at)   -- on consumers
 ```
 
-- `UNIQUE(stream_id, version)` дає оптимістичне блокування.
-- Подія та запис в outbox пишуться в одній транзакції.
-- Один relay-процес на сервіс чекає publisher confirm і лише тоді ставить `published_at`.
-- Споживачі ідемпотентні завдяки `inbox`.
+- `UNIQUE(stream_id, version)` gives optimistic locking.
+- The event and the outbox record are written in one transaction.
+- One relay process per service waits for the publisher confirm and only then sets `published_at`.
+- Consumers are idempotent thanks to `inbox`.
 
-### 3.4 Детермінізм і гілки часу
+### 3.4 Determinism and time branches
 
-- У домені немає `new DateTimeImmutable()` і `random_int()`. Ігровий час є станом агрегата.
-- `SeededRandom` не має стану: вибір залежить лише від seed і ключа (персонаж, час), тому втручання в долю одного не зсуває вибір інших.
-- Подія `CaseStarted` містить увесь сценарій і розгадку. Назовні `world` віддає лише відфільтровані інтеграційні події.
-- Гілка = новий потік із `parent_branch_id` і `fork_version`: читаємо батьківські події до точки розгалуження, далі власні.
-- **Відповіді LLM зберігаються як події.** Replay ніколи не викликає модель повторно.
+- The domain has no `new DateTimeImmutable()` and no `random_int()`. Game time is aggregate state.
+- `SeededRandom` is stateless: a choice depends only on the seed and a key (character, time), so meddling with one character's fate does not shift the others' choices.
+- The `CaseStarted` event holds the whole scenario and the solution. `world` exposes only filtered integration events.
+- A branch = a new stream with `parent_branch_id` and `fork_version`: read the parent events up to the fork, then its own.
+- **LLM answers are stored as events.** Replay never calls the model again.
 
-## 4. Абстракція LLM
+## 4. LLM abstraction
 
-### 4.1 Два рівні
+### 4.1 Two levels
 
 ```
-Application:    WitnessVoice          "відповісти на питання, знаючи лише X"
+Application:    WitnessVoice          "answer the question knowing only X"
                      │
-Infrastructure: LlmWitnessVoice       збирає промпт, перевіряє відповідь
+Infrastructure: LlmWitnessVoice       builds the prompt, checks the answer
                      │
-                LanguageModel         "згенерувати відповідь"
+                LanguageModel         "generate an answer"
                      ├── OpenAiCompatibleModel   Groq, OpenAI, OpenRouter, Ollama
-                     ├── AnthropicModel          (пізніше, інший протокол)
-                     └── FakeLanguageModel       тести, без мережі
+                     ├── AnthropicModel          (later, another protocol)
+                     └── FakeLanguageModel       tests, no network
 ```
 
 ```php
@@ -112,7 +112,7 @@ final readonly class CompletionRequest
 {
     /** @param list<ChatMessage> $messages */
     public function __construct(
-        public ModelTier $tier,          // Fast | Smart, а не назва моделі
+        public ModelTier $tier,          // Fast | Smart, not a model name
         public string $systemPrompt,
         public array $messages,
         public ?JsonSchema $schema,
@@ -133,53 +133,54 @@ final readonly class CompletionResult
 }
 ```
 
-Назви моделей і провайдерів існують тільки в конфігурації та адаптерах.
+Model and provider names exist only in configuration and adapters.
 
-### 4.2 Перемикання
+### 4.2 Switching
 
 ```dotenv
 LLM_PROVIDER=openai_compatible
 LLM_BASE_URL=https://api.groq.com/openai/v1
-LLM_API_KEY=            # лише в .env.local, не в git
+LLM_API_KEY=            # only in .env.local, not in git
 LLM_MODEL_FAST=openai/gpt-oss-20b
 LLM_MODEL_SMART=openai/gpt-oss-120b
 LLM_STRUCTURED_OUTPUT=strict    # strict | json_object
 ```
 
-- Інший OpenAI-сумісний сервіс: міняємо лише env.
-- Інший протокол: новий адаптер і один рядок у фабриці. Домен не змінюється.
+- Another OpenAI-compatible service: change env only.
+- Another protocol: a new adapter and one line in the factory. The domain does not change.
 
-Адаптер пишемо на `symfony/http-client`. Symfony AI має generic-міст, але зараз він у версії 1.0.0-BETA1. Його можна додати пізніше як ще один адаптер.
+The adapter is written on `symfony/http-client`. Symfony AI has a generic bridge, but it is currently at 1.0.0-BETA1. It can be added later as another adapter.
 
-### 4.3 Декоратори навколо `LanguageModel`
+### 4.3 Decorators around `LanguageModel`
 
-1. Логування і лічильник токенів (без ключів і повних промптів у prod).
-2. Rate limiter (Redis), щоб не впиратися в 429.
-3. Retry з урахуванням заголовка `retry-after`.
-4. Перевірка відповіді за JSON-схемою, одна повторна спроба.
-5. Fallback на другого провайдера, а якщо його немає, шаблонна відповідь "I don't want to talk right now".
+1. Logging and token counter (no keys or full prompts in prod).
+2. Rate limiter (Redis), to avoid hitting 429.
+3. Retry that honours the `retry-after` header.
+4. Validation of the answer against the JSON schema, one retry.
+5. Fallback to a second provider, or if there is none, the template answer "I don't want to talk right now".
 
-### 4.4 Захист від витоку розгадки
+### 4.4 Protection against leaking the solution
 
-- У промпт потрапляє тільки те, що персонаж знає. Повної правди там немає.
-- Злочинець отримує свою легенду, а не опис злочину, тому "зізнатися" через хитре питання йому нічим.
-- Кожен свідок пам'ятає, де був і що робив у момент злочину. Легенда винного має ту саму форму: якби такий спогад був лише в нього, він видавав би себе першим же питанням. Заняття задані в `evening` сценарію.
-- Питання гравця передається лише як повідомлення користувача, ніколи не вставляється в системний промпт.
-- Відповідь за схемою: `{ "reply": string, "mood": string, "revealedFactIds": string[] }`. Докази відкриваються тільки для ID, які справді є в знаннях персонажа.
+- Only what the character knows goes into the prompt. The full truth is not there.
+- The culprit gets their alibi, not a description of the crime, so there is nothing for a clever question to make them "confess".
+- Every witness remembers where they were and what they did at the moment of the crime. The culprit's alibi has the same shape: if only the culprit had such a memory, they would give themselves away on the first question. The activities are set in `evening` in the scenario.
+- The player's question is passed only as a user message, never inserted into the system prompt.
+- The answer follows the schema `{ "reply": string, "mood": string, "revealedFactIds": string[] }`. Evidence is revealed only for IDs that really are in the character's knowledge.
 
-### 4.5 Особливості Groq
+### 4.5 Groq specifics
 
-- Модель `gpt-oss-20b` і `gpt-oss-120b` підтримують strict JSON Schema. Усі поля мають бути в `required`, а кожен об'єкт мати `additionalProperties: false`.
-- Зі structured outputs немає стримінгу, тому показуємо "свідок думає…".
-- Не передавати `logprobs`, `logit_bias`, `top_logprobs`, `messages[].name`; `n` лише 1.
-- Llama 3.x з серпня 2026 вимкнені на free та developer тарифах.
-- Ліміти в документації: 30 запитів/хв, 1 000/добу, 8 000 токенів/хв, 200 000 токенів/добу. Сторінка неоднозначна щодо тарифу.
-- **Перевірити в консолі Groq:** сторонній блог пише про зменшення free-лімітів з 14 грудня 2026 (10/хв, 100/добу). В офіційних сторінках, які я прочитав, цього немає.
-- Бюджет: один допит до 1 500 токенів, історія діалогу обрізається.
-- Українська в `gpt-oss-20b` виявилась ненадійною (рід, відмінки), тому свідки відповідають англійською.
-- `400 json_validate_failed` означає, що модель не вклалася в схему: такий виклик повторюється один раз.
+- The `gpt-oss-20b` and `gpt-oss-120b` models support strict JSON Schema. All fields must be in `required`, and every object must have `additionalProperties: false`.
+- Structured outputs have no streaming, so we show "the witness is thinking…".
+- Do not send `logprobs`, `logit_bias`, `top_logprobs`, `messages[].name`; `n` must be 1.
+- Llama 3.x was turned off on the free and developer tiers in August 2026.
+- Documented limits: 30 requests/min, 1,000/day, 8,000 tokens/min, 200,000 tokens/day. The page is ambiguous about the tier.
+- **Check in the Groq console:** a third-party blog says free limits drop from 14 December 2026 (10/min, 100/day). The official pages I read do not say so.
+- Budget: one interrogation up to 1,500 tokens, the dialogue history is trimmed.
+- Ukrainian in `gpt-oss-20b` proved unreliable (gender, cases), so witnesses answer in English.
+- `400` with `json_validate_failed`, `output_parse_failed` or `tool_use_failed` means the model spoiled its answer: such a call is retried once.
+- Past answers are sent back to the model in the JSON shape of the schema, and template refusals are left out of the history.
 
-## 5. Структура репозиторію
+## 5. Repository structure
 
 ```
 symphony/
@@ -187,101 +188,101 @@ symphony/
 │   ├── world/    src/{Simulation,Shared}, scenarios/
 │   ├── witness/  src/{Interrogation,Llm,Shared}
 │   └── game/     src/{Investigation,Player,Shared}
-├── contracts/    приклади інтеграційних повідомлень
+├── contracts/    examples of integration messages
 ├── web/          Vue
 ├── infra/
-│   ├── cells/        env-файл кожної комірки
-│   ├── docker/       образ PHP, Caddyfile для game
-│   ├── traefik/      маршрути між комірками
-│   ├── prometheus/   цілі метрик
-│   ├── grafana/      дашборд і джерело даних
-│   ├── postgres/     створення баз
-│   └── *.ps1, *.sh   smoke, failover, перевірка шарів
-├── docs/             план, правила, adr/
-├── compose.yaml      одна комірка: сервіси, воркери, бази, брокер, кеш
-├── compose.edge.yaml спільне: Traefik, web, Prometheus, Grafana
-└── dev.ps1           команди розробки (make на Windows не потрібен)
+│   ├── cells/        env file of each cell
+│   ├── docker/       PHP image, Caddyfile for game
+│   ├── traefik/      routes between cells
+│   ├── prometheus/   metric targets
+│   ├── grafana/      dashboard and data source
+│   ├── postgres/     database creation
+│   └── *.ps1, *.sh   smoke, failover, layer check
+├── docs/             plan, rules, adr/
+├── compose.yaml      one cell: services, workers, databases, broker, cache
+├── compose.edge.yaml shared: Traefik, web, Prometheus, Grafana
+└── dev.ps1           development commands (no make needed on Windows)
 ```
 
-Спільного PHP-коду між сервісами немає, крім технічних дрібниць. Домен ніколи не шариться: сервіси домовляються через `contracts/`. Технічний код (обмін повідомленнями, трасування) скопійований у кожен сервіс, якому він потрібен.
+There is no shared PHP code between services apart from technical details. The domain is never shared: services agree through `contracts/`. Technical code (messaging, tracing) is copied into each service that needs it.
 
-## 6. Етапи
+## 6. Stages
 
-### Етап 0. Скелет
-- [x] `git init`, `.gitignore`, `CLAUDE.md` з посиланням на правила
+### Stage 0. Skeleton
+- [x] `git init`, `.gitignore`, `CLAUDE.md` pointing to the rules
 - [x] Compose: PostgreSQL, RabbitMQ, Redis, Traefik
-- [x] Шаблон сервісу: Symfony 8.2 + FrankenPHP, `/health`
-- [x] PHPStan, CS-Fixer, Deptrac, PHPUnit, `dev.ps1 ci`, workflow GitHub Actions (на GitHub ще не запускався)
+- [x] Service template: Symfony 8.2 + FrankenPHP, `/health`
+- [x] PHPStan, CS-Fixer, Deptrac, PHPUnit, `dev.ps1 ci`, GitHub Actions workflow (not yet run on GitHub)
 
-**Готово:** `.\dev.ps1 up` піднімає все, `.\dev.ps1 ci` зелений, навмисне порушення шарів ламає перевірку.
+**Done when:** `.\dev.ps1 up` starts everything, `.\dev.ps1 ci` is green, a deliberate layer violation breaks the check.
 
-### Етап 1. Світ
-- [x] Агрегат `CaseWorld`: старт, тік, переміщення, дія, злочин
-- [x] Event store на DBAL, конфлікт версій
-- [x] `GameTime`, `SeededRandom` (замість портів `GameClock` і `RandomSource`)
-- [x] Один сценарій справи у YAML (`clockmaker`, злочинець залежить від seed)
+### Stage 1. The world
+- [x] `CaseWorld` aggregate: start, tick, movement, action, crime
+- [x] Event store on DBAL, version conflict
+- [x] `GameTime`, `SeededRandom` (instead of `GameClock` and `RandomSource` ports)
+- [x] One case scenario in YAML (`clockmaker`, the culprit depends on the seed)
 
-**Готово:** однаковий seed дає однакову послідовність подій (тест).
+**Done when:** the same seed gives the same sequence of events (test).
 
-### Етап 2. Події та гра
+### Stage 2. Events and the game
 - [x] Outbox, relay, inbox, retry, dead letter
-- [x] Проєкції в `game`: матеріали справи, спостереження, докази
-- [x] Deptrac у `game`: `deptrac.contexts.yaml`, контексти `Investigation` і `Player` не імпортують один одного
-- [x] API: гравець, почати справу, оглянути локацію в обрану годину, звинуватити
-- [x] Команда перебудови проєкцій (`chrono:projections:rebuild`)
+- [x] Projections in `game`: case file, observations, evidence
+- [x] Deptrac in `game`: `deptrac.contexts.yaml`, the `Investigation` and `Player` contexts do not import each other
+- [x] API: player, start a case, inspect a location at a chosen hour, accuse
+- [x] Projection rebuild command (`chrono:projections:rebuild`)
 
-**Готово:** справу можна пройти через HTTP; повторна доставка не дублює дані.
+**Done when:** a case can be played over HTTP; redelivery does not duplicate data.
 
-Рішення етапу 2:
+Stage 2 decisions:
 
-- `world` проживає всю добу одразу й шле одне повідомлення `world.case_recorded.v1`. Гравець "перемотує час", обираючи годину огляду.
-- У записі немає розгадки, а місце злочину з моменту злочину не спостерігається.
-- Гравець має 15 оглядів і одне звинувачення.
-- Звинувачення перевіряється синхронним HTTP-запитом `game → world` (друге місце з HTTP, крім допиту): правду знає лише `world`.
-- У `contracts/` лежать приклади повідомлень замість JSON-схем; їх перевіряють тести обох сторін.
+- `world` lives through the whole day at once and sends one `world.case_recorded.v1` message. The player "rewinds time" by choosing the hour to inspect.
+- The record has no solution, and the crime scene is not observed from the moment of the crime.
+- The player has 15 inspections and one accusation.
+- The accusation is checked by a synchronous HTTP call `game → world` (the second place with HTTP, besides interrogation): only `world` knows the truth.
+- `contracts/` holds example messages instead of JSON schemas; tests on both sides check them.
 
-### Етап 3. Свідки та LLM
-- [x] Перевірка мови на моделях Groq (`gpt-oss-20b`, 2026-12-10): українською модель плутала рід, відмінки й пропускала факти, тому гру перекладено англійською
+### Stage 3. Witnesses and the LLM
+- [x] Language check on Groq models (`gpt-oss-20b`, 2026-12-10): in Ukrainian the model confused genders and cases and skipped facts, so the game was translated into English
 - [x] `LanguageModel`, `OpenAiCompatibleModel`, `FakeLanguageModel`
-- [x] Декоратори з 4.3 (логування, rate limiter, retry, перевірка схеми; замість другого провайдера шаблонна відповідь)
-- [x] Знання персонажів із подій світу, допит, брехня злочинця
-- [x] Контрактні тести, які проходить кожен адаптер
+- [x] Decorators from 4.3 (logging, rate limiter, retry, schema check; a template answer instead of a second provider)
+- [x] Character knowledge from world events, interrogation, the culprit's lie
+- [x] Contract tests that every adapter passes
 
-**Готово:** допит працює з Groq; перемикання на локальну Ollama лише через env; тести проходять без мережі.
+**Done when:** interrogation works with Groq; switching to a local Ollama takes env only; tests pass without a network.
 
-### Етап 4. Фронтенд
-- [x] Карта, повзунок часу, чат допиту, дошка доказів
-- [x] Оновлення через Mercure (хаб у FrankenPHP, див. [ADR 0001](adr/0001-mercure-without-bundle.md))
+### Stage 4. Frontend
+- [x] Map, time slider, interrogation chat, evidence board
+- [x] Updates through Mercure (hub inside FrankenPHP, see [ADR 0001](adr/0001-mercure-without-bundle.md))
 
-**Готово:** справу можна пройти в браузері. Це кінець MVP.
+**Done when:** a case can be played in the browser. This is the end of the MVP.
 
-### Етап 5. Гілки часу
-- [x] Втручання, форк потоку, перерахунок симуляції (див. [ADR 0002](adr/0002-time-branches.md))
-- [x] Порівняння двох гілок в UI
+### Stage 5. Time branches
+- [x] Intervention, stream fork, recalculating the simulation (see [ADR 0002](adr/0002-time-branches.md))
+- [x] Comparison of two branches in the UI
 
-**Готово:** оригінальна гілка не змінюється, альтернативна відтворюється з тих самих подій.
+**Done when:** the original timeline does not change, the alternative one is reproduced from the same events.
 
-### Етап 6. Спостереження
-- [x] Trace ID через HTTP і RabbitMQ (див. [ADR 0003](adr/0003-observability.md))
-- [x] Дашборди: латентність, черги, токени LLM
+### Stage 6. Observability
+- [x] Trace ID through HTTP and RabbitMQ (see [ADR 0003](adr/0003-observability.md))
+- [x] Dashboards: latency, queues, LLM tokens
 
-### Етап 7. Друга комірка
-- [x] Маршрутизація справ між комірками: за токеном гравця замість таблиці `case_id → cell` (див. [ADR 0004](adr/0004-cells.md))
-- [x] Другий стек, сценарій відмови (`.\dev.ps1 failover`)
+### Stage 7. Second cell
+- [x] Routing cases between cells: by the player's token instead of a `case_id → cell` table (see [ADR 0004](adr/0004-cells.md))
+- [x] Second stack, failure scenario (`.\dev.ps1 failover`)
 
-**Готово:** зупинка `cell-a` не впливає на справи в `cell-b`.
+**Done when:** stopping `cell-a` does not affect cases in `cell-b`.
 
-## 7. Ризики
+## 7. Risks
 
-| Ризик | Що робимо |
+| Risk | What we do |
 |---|---|
-| Інфраструктура з'їдає весь час | Traefik і спостереження мінімальні до MVP |
-| Ліміти Groq | rate limiter, Fake для розробки, Ollama як запасний варіант |
-| LLM вигадує факти | знання обмежені, `revealedFactIds` перевіряються |
-| Зміна формату подій | версії в назвах, upcasters |
+| Infrastructure eats all the time | Traefik and observability stay minimal until the MVP |
+| Groq limits | rate limiter, Fake for development, Ollama as a fallback |
+| The LLM makes facts up | knowledge is limited, `revealedFactIds` are checked |
+| Event format changes | versions in names, upcasters |
 
-## Джерела
+## Sources
 
-- [Groq: моделі](https://console.groq.com/docs/models), [ліміти](https://console.groq.com/docs/rate-limits), [structured outputs](https://console.groq.com/docs/structured-outputs), [OpenAI-сумісність](https://console.groq.com/docs/openai), [вимкнені моделі](https://console.groq.com/docs/deprecations)
+- [Groq: models](https://console.groq.com/docs/models), [limits](https://console.groq.com/docs/rate-limits), [structured outputs](https://console.groq.com/docs/structured-outputs), [OpenAI compatibility](https://console.groq.com/docs/openai), [deprecated models](https://console.groq.com/docs/deprecations)
 - [Symfony releases](https://symfony.com/releases)
 - [symfony/ai-generic-platform](https://packagist.org/packages/symfony/ai-generic-platform)

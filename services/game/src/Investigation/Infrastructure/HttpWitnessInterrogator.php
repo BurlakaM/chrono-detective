@@ -29,7 +29,7 @@ final readonly class HttpWitnessInterrogator implements WitnessInterrogator
     public function ask(string $caseId, string $personId, string $question): WitnessAnswer
     {
         try {
-            // Модель може відповідати довго, а ще можливі повтори: таймаут більший, ніж у world.
+            // The model may be slow and retries are possible: the timeout is longer than the one for world.
             $data = $this->httpClient->request('POST', \sprintf('%s/internal/cases/%s/witnesses/%s/questions', $this->witnessUrl, $caseId, $personId), [
                 'headers' => ['traceparent' => $this->trace->traceparent()],
                 'json' => ['question' => $question],

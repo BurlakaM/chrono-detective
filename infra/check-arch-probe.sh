@@ -1,5 +1,5 @@
 #!/bin/sh
-# Перевіряє, що Deptrac справді ловить порушення шарів. Запускати з каталогу сервісу.
+# Checks that Deptrac really catches layer violations. Run from a service directory.
 set -eu
 trap 'rm -rf src/Probe' EXIT
 mkdir -p src/Probe/Domain src/Probe/Application src/Probe/Infrastructure
@@ -8,14 +8,14 @@ printf '<?php\nnamespace App\Probe\Domain;\nfinal class Bad { public function f(
 printf '<?php\nnamespace App\Probe\Application;\n#[\Symfony\Component\Messenger\Attribute\AsMessageHandler]\nfinal class Worse { public function __construct(public \App\Probe\Infrastructure\Db $db) {} }\n' > src/Probe/Application/Worse.php
 
 if output=$(vendor/bin/deptrac analyse --no-progress --no-cache 2>&1); then
-    echo "FAIL: Deptrac не помітив порушення"
+    echo "FAIL: Deptrac did not notice the violation"
     exit 1
 fi
 echo "$output"
-echo "$output" | grep -q 'Bad' || { echo "FAIL: Domain -> Framework не спіймано"; exit 1; }
-echo "$output" | grep -q 'Worse' || { echo "FAIL: Application -> Infrastructure не спіймано"; exit 1; }
+echo "$output" | grep -q 'Bad' || { echo "FAIL: Domain -> Framework was not caught"; exit 1; }
+echo "$output" | grep -q 'Worse' || { echo "FAIL: Application -> Infrastructure was not caught"; exit 1; }
 if echo "$output" | grep -q 'AsMessageHandler'; then
-    echo "FAIL: атрибут Messenger має бути дозволений"
+    echo "FAIL: the Messenger attribute must be allowed"
     exit 1
 fi
-echo "OK: порушення шарів ламають перевірку"
+echo "OK: layer violations fail the check"

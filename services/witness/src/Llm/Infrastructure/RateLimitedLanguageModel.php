@@ -11,7 +11,7 @@ use App\Llm\Domain\LanguageModelUnavailable;
 use Symfony\Component\RateLimiter\Exception\MaxWaitDurationExceededException;
 use Symfony\Component\RateLimiter\LimiterInterface;
 
-/** Власний ліміт запитів (Redis), щоб не впиратися в 429 провайдера. Невелику чергу пережидаємо. */
+/** Our own request limit (Redis), to stay clear of the provider's 429. A short queue is waited out. */
 final readonly class RateLimitedLanguageModel implements LanguageModel
 {
     public function __construct(private LanguageModel $inner, private LimiterInterface $limiter, private int $maxWaitSeconds = 5)

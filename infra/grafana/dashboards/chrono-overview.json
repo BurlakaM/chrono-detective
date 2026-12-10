@@ -1,6 +1,6 @@
 {
     "uid": "chrono-overview",
-    "title": "ChronoDetective: огляд",
+    "title": "ChronoDetective: overview",
     "tags": [
         "chrono"
     ],
@@ -16,7 +16,7 @@
         {
             "id": 1,
             "type": "timeseries",
-            "title": "HTTP: запитів за секунду",
+            "title": "HTTP: requests per second",
             "description": "",
             "gridPos": {
                 "x": 0,
@@ -58,8 +58,8 @@
         {
             "id": 2,
             "type": "timeseries",
-            "title": "HTTP: p95 латентність",
-            "description": "Час від запиту до відповіді за даними Caddy.",
+            "title": "HTTP: p95 latency",
+            "description": "Time from request to response as measured by Caddy.",
             "gridPos": {
                 "x": 12,
                 "y": 0,
@@ -100,7 +100,7 @@
         {
             "id": 3,
             "type": "timeseries",
-            "title": "HTTP: відповіді 5xx за секунду",
+            "title": "HTTP: 5xx responses per second",
             "description": "",
             "gridPos": {
                 "x": 0,
@@ -142,8 +142,8 @@
         {
             "id": 4,
             "type": "timeseries",
-            "title": "Черги RabbitMQ: чекають на обробку",
-            "description": "Якщо лінія росте, споживач не встигає або зупинився.",
+            "title": "RabbitMQ queues: waiting to be processed",
+            "description": "If the line grows, the consumer is too slow or has stopped.",
             "gridPos": {
                 "x": 12,
                 "y": 8,
@@ -184,7 +184,7 @@
         {
             "id": 5,
             "type": "timeseries",
-            "title": "Черги RabbitMQ: взято, але не підтверджено",
+            "title": "RabbitMQ queues: taken but not acknowledged",
             "description": "",
             "gridPos": {
                 "x": 0,
@@ -226,7 +226,7 @@
         {
             "id": 6,
             "type": "timeseries",
-            "title": "LLM: токени за хвилину",
+            "title": "LLM: tokens per minute",
             "description": "",
             "gridPos": {
                 "x": 12,
@@ -261,20 +261,20 @@
                 {
                     "refId": "A",
                     "expr": "sum by (cell, model) (rate(chrono_llm_input_tokens_total[5m])) * 60",
-                    "legendFormat": "вхід {{cell}} {{model}}"
+                    "legendFormat": "input {{cell}} {{model}}"
                 },
                 {
                     "refId": "B",
                     "expr": "sum by (cell, model) (rate(chrono_llm_output_tokens_total[5m])) * 60",
-                    "legendFormat": "вихід {{cell}} {{model}}"
+                    "legendFormat": "output {{cell}} {{model}}"
                 }
             ]
         },
         {
             "id": 7,
             "type": "timeseries",
-            "title": "LLM: виклики за хвилину",
-            "description": "ok або failed: невдалі виклики дають свідкові шаблонну відповідь.",
+            "title": "LLM: calls per minute",
+            "description": "ok or failed: a failed call gives the witness a template answer.",
             "gridPos": {
                 "x": 0,
                 "y": 24,
@@ -315,7 +315,7 @@
         {
             "id": 8,
             "type": "timeseries",
-            "title": "LLM: середній час відповіді",
+            "title": "LLM: average response time",
             "description": "",
             "gridPos": {
                 "x": 12,
@@ -350,7 +350,7 @@
                 {
                     "refId": "A",
                     "expr": "sum(rate(chrono_llm_call_duration_seconds_sum[5m])) / sum(rate(chrono_llm_call_duration_seconds_count[5m]))",
-                    "legendFormat": "середній"
+                    "legendFormat": "average"
                 }
             ]
         }

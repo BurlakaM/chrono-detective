@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Llm\Domain;
 
-/** Яка потужність потрібна. Конкретну модель обирає конфігурація, а не домен. */
+/** How much power is needed. Configuration picks the concrete model, not the domain. */
 enum ModelTier: string
 {
     case Fast = 'fast';

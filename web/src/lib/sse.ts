@@ -1,10 +1,10 @@
-/** Подія Server-Sent Events. */
+/** A Server-Sent Events event. */
 export interface SseEvent {
   id: string | null
   data: string
 }
 
-/** Розбирає потік SSE по частинах: частина може обірватися посеред рядка. */
+/** Parses an SSE stream in chunks: a chunk may end in the middle of a line. */
 export class SseParser {
   private buffer = ''
   private data: string[] = []
@@ -28,7 +28,7 @@ export class SseParser {
       } else if (line.startsWith('id:')) {
         this.id = line.slice(3).replace(/^ /, '')
       }
-      // коментарі (рядки з ":") і інші поля ігноруємо
+      // comments (lines starting with ":") and other fields are ignored
     }
     return events
   }

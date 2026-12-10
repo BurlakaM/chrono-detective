@@ -9,7 +9,7 @@ services:
             - '../src/*/Domain/'
             - '../src/Shared/Infrastructure/Persistence/Migrations/'
 
-    # Mercure без бандла: його конфіг-дерево робить reference.php недетермінованим і ламає кеш у debug.
+    # Mercure without the bundle: its config tree makes reference.php non-deterministic and breaks the debug cache.
     Symfony\Component\Mercure\Hub:
         arguments:
             $url: '%env(MERCURE_URL)%'

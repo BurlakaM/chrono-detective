@@ -9,7 +9,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
 use Symfony\Component\Messenger\Middleware\StackInterface;
 
-/** Обробка повідомлення йде в трейсі того, хто його відправив. */
+/** A message is handled within the trace of its sender. */
 final readonly class TraceMessageMiddleware implements MiddlewareInterface
 {
     public function __construct(private TraceContext $trace)

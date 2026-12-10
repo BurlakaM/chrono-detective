@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Simulation\Application\Query\CaseTimeline;
 
-/** Повна правда про справу, разом із розгадкою. Лише для розробника, не для гравця. */
+/** The whole truth about a case, solution included. For the developer only, not for the player. */
 final readonly class CaseTimelineQuery
 {
     public function __construct(public string $caseId)

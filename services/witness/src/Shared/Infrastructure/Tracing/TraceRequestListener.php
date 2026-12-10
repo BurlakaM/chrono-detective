@@ -10,7 +10,7 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
-/** Кожна відповідь повертає X-Trace-Id, за яким у логах знаходиться весь шлях запиту. */
+/** Every response returns X-Trace-Id, which finds the whole path of the request in the logs. */
 final readonly class TraceRequestListener
 {
     public const string HEADER = 'X-Trace-Id';

@@ -1,6 +1,6 @@
 security:
     providers:
-        # Користувача будує PlayerTokenHandler, провайдер потрібен лише формально.
+        # PlayerTokenHandler builds the user, the provider is only a formality.
         none: { memory: null }
 
     firewalls:

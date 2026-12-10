@@ -29,7 +29,7 @@ final class CaseWorld extends AggregateRoot
     /** @var array<string, string> personId => locationId */
     private array $positions = [];
 
-    /** @var array<string, array<string, string>> час => personId => locationId */
+    /** @var array<string, array<string, string>> time => personId => locationId */
     private array $interventions = [];
 
     public static function start(CaseId $id, Scenario $scenario, int $seed): self
@@ -58,8 +58,8 @@ final class CaseWorld extends AggregateRoot
     }
 
     /**
-     * Утручання в наступний тік: персонаж іде, куди скаже гравець, замість свого розпорядку.
-     * Викликається на гілці, яка щойно відгалузилася від основної історії.
+     * Intervention in the next tick: the character goes where the player says instead of following the routine.
+     * Called on a branch that has just forked from the main timeline.
      */
     public function intervene(string $personId, string $locationId): void
     {
@@ -80,7 +80,7 @@ final class CaseWorld extends AggregateRoot
         $this->recordThat(new InterventionApplied($personId, $locationId, $at));
     }
 
-    /** Прокручує час уперед, але не далі кінця доби сценарію. */
+    /** Moves time forward, but not past the end of the scenario's day. */
     public function advance(int $ticks): void
     {
         if ($ticks < 1) {
@@ -103,7 +103,7 @@ final class CaseWorld extends AggregateRoot
             $event instanceof PersonMoved => $this->applyPersonMoved($event),
             $event instanceof CrimeCommitted => $this->applyCrimeCommitted(),
             $event instanceof InterventionApplied => $this->interventions[$event->time->toString()][$event->personId] = $event->locationId,
-            // Дія персонажа стан світу не змінює, це лише слід для розслідування.
+            // A character's action does not change the world state, it is only a trace for the investigation.
             $event instanceof PersonActed => null,
             default => throw new \LogicException(\sprintf('CaseWorld cannot apply "%s".', $event::class)),
         };
@@ -171,7 +171,7 @@ final class CaseWorld extends AggregateRoot
             ));
         }
 
-        // Якщо гравець вчасно відвів злочинця чи жертву, злочину не буде.
+        // If the player led the culprit or the victim away in time, there is no crime.
         if ($isCrimeTime && $this->positions[$this->culpritId] === $crime->locationId && $this->positions[$crime->victimId] === $crime->locationId) {
             $this->recordThat(new CrimeCommitted($this->culpritId, $crime->victimId, $crime->locationId, $time));
         }

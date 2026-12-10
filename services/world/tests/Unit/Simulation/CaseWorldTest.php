@@ -204,7 +204,7 @@ final class CaseWorldTest extends TestCase
     }
 
     /**
-     * Живе $ticks тіків, втручається в наступний і доживає до кінця доби (повна історія гілки).
+     * Lives $ticks ticks, intervenes in the next one and runs to the end of the day (the full branch history).
      *
      * @return list<DomainEvent>
      */

@@ -13,8 +13,8 @@ use App\Simulation\Domain\Scenario\Location;
 use App\Simulation\Domain\Scenario\Person;
 
 /**
- * Те, що про добу можна дізнатися поза world: без розгадки.
- * Місце злочину з моменту злочину "темне": ніхто не бачив, хто туди заходив чи виходив.
+ * What can be learned about the day outside world: without the solution.
+ * The crime scene is "dark" from the moment of the crime: nobody saw who came or went.
  */
 final readonly class PublicRecord
 {
@@ -32,7 +32,7 @@ final readonly class PublicRecord
         $crime = $scenario->crime;
 
         $observations = [];
-        // Місце злочину "темне" лише якщо злочин справді стався: на гілці його могли запобігти.
+        // The scene is "dark" only if the crime really happened: a branch may have prevented it.
         $crimeHappened = array_any($history, static fn (DomainEvent $e): bool => $e instanceof CrimeCommitted);
         foreach ($history as $event) {
             [$personId, $locationId, $time, $activity] = match (true) {
@@ -47,7 +47,7 @@ final readonly class PublicRecord
                 continue;
             }
 
-            // Прихід і дія в ту саму мить — одне спостереження.
+            // Arriving and acting at the same moment make one observation.
             $key = $time->toString().'|'.$personId.'|'.$locationId;
             $observations[$key] = [
                 'time' => $time->toString(),

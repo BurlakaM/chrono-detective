@@ -1,5 +1,5 @@
-# Одна комірка: world, witness, game зі своїми базою, брокером і кешем.
-# Запуск: .\dev.ps1 up (обидві комірки). Шлюз, фронтенд і спостереження в compose.edge.yaml.
+# One cell: world, witness and game with their own database, broker and cache.
+# Start: .\dev.ps1 up (both cells). Gateway, frontend and observability are in compose.edge.yaml.
 name: ${CELL_ID:-cell-a}
 
 x-world: &world
@@ -65,7 +65,7 @@ x-witness: &witness
         metrics
       }
 
-# Воркери: той самий образ і код, інша команда, без HTTP-перевірки.
+# Workers: the same image and code, a different command, no HTTP health check.
 x-worker: &worker
   pull_policy: never
   healthcheck: { disable: true }
@@ -76,7 +76,7 @@ x-worker: &worker
 services:
   world:
     <<: *world
-    # Ім'я з коміркою потрібне шлюзу й Prometheus, які бачать мережі всіх комірок.
+    # The gateway and Prometheus see the networks of all cells, so the name includes the cell.
     networks: { default: { aliases: ["world-${CELL_ID:-cell-a}"] } }
     build: { context: ./services/world, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     depends_on:
@@ -92,7 +92,7 @@ services:
 
   game:
     <<: *game
-    # Ім'я з коміркою потрібне шлюзу й Prometheus, які бачать мережі всіх комірок.
+    # The gateway and Prometheus see the networks of all cells, so the name includes the cell.
     networks: { default: { aliases: ["game-${CELL_ID:-cell-a}"] } }
     build: { context: ./services/game, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     depends_on:
@@ -108,7 +108,7 @@ services:
 
   witness:
     <<: *witness
-    # Ім'я з коміркою потрібне шлюзу й Prometheus, які бачать мережі всіх комірок.
+    # The gateway and Prometheus see the networks of all cells, so the name includes the cell.
     networks: { default: { aliases: ["witness-${CELL_ID:-cell-a}"] } }
     build: { context: ./services/witness, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     depends_on:
@@ -130,7 +130,7 @@ services:
       - postgres_data:/var/lib/postgresql
       - ./infra/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
     healthcheck:
-      # Через TCP: під час ініціалізації сервер слухає лише unix-сокет.
+      # Over TCP: during initialisation the server listens on the unix socket only.
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
       interval: 5s
       retries: 20

@@ -7,7 +7,7 @@ namespace App\Interrogation\Application\Interrogate;
 use App\Interrogation\Domain\Statement;
 use App\Interrogation\Domain\WitnessFile;
 
-/** "Відповісти на питання, знаючи лише це". Як саме, Application не цікавить. */
+/** "Answer the question knowing only this". Application does not care how. */
 interface WitnessVoice
 {
     /** @param list<Statement> $history */

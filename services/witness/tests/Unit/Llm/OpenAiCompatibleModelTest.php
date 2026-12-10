@@ -23,8 +23,8 @@ final class OpenAiCompatibleModelTest extends TestCase
     {
         return $this->modelAnswering(fn (string $method, string $url, array $options): MockResponse => $this->ok(
             str_contains($this->bodyOf($options), 'response_format')
-                ? '{"reply":"Бачила Тараса.","mood":"calm","revealedFactIds":["olena-1"]}'
-                : 'Добре.',
+                ? '{"reply":"I saw Taras.","mood":"calm","revealedFactIds":["olena-1"]}'
+                : 'Fine.',
         ));
     }
 
@@ -35,7 +35,7 @@ final class OpenAiCompatibleModelTest extends TestCase
             $this->sentAuthorization = $this->authorizationOf($options);
             self::assertSame('https://llm.test/v1/chat/completions', $url);
 
-            return $this->ok('{"reply":"так","mood":"calm","revealedFactIds":[]}');
+            return $this->ok('{"reply":"yes","mood":"calm","revealedFactIds":[]}');
         })->complete($this->request(self::schema()));
 
         self::assertSame('fast-model', $this->sent('model'));
@@ -109,7 +109,7 @@ final class OpenAiCompatibleModelTest extends TestCase
         return \is_array($headers) && \is_array($headers['authorization'] ?? null) ? implode(',', array_filter($headers['authorization'], \is_string(...))) : '';
     }
 
-    /** Значення з надісланого JSON за шляхом ключів. */
+    /** A value from the sent JSON, found by a path of keys. */
     private function sent(string|int ...$path): mixed
     {
         $value = json_decode($this->sentBody, true, 16, \JSON_THROW_ON_ERROR);

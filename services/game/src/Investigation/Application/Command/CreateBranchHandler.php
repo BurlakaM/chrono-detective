@@ -26,7 +26,7 @@ final readonly class CreateBranchHandler
 
     public function __invoke(CreateBranchCommand $command): void
     {
-        // Блокуємо справу, щоб два паралельні запити не обійшли ліміт гілок.
+        // Lock the case so that two parallel requests cannot get around the branch limit.
         $this->investigations->getForUpdate($command->caseId, $command->playerId)->assertOpen();
         $file = $this->caseFiles->find($command->caseId) ?? throw RuleViolation::notReady();
         $file->assertCanIntervene($command->personId, $command->locationId, $command->time);

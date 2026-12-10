@@ -13,7 +13,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Внутрішній виклик від game. Ззовні (через Traefik) недоступний. */
+/** Internal call from game. Not reachable from outside (through Traefik). */
 final readonly class InterrogateController
 {
     public function __construct(

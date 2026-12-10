@@ -10,7 +10,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-/** Єдине місце, де назви провайдерів стають об'єктами. Новий провайдер = нова гілка тут. */
+/** The only place where provider names become objects. A new provider is a new branch here. */
 final readonly class LanguageModelFactory
 {
     public function __construct(
@@ -47,7 +47,7 @@ final readonly class LanguageModelFactory
             default => throw new \InvalidArgumentException(\sprintf('Unknown LLM_PROVIDER "%s".', $this->provider)),
         };
 
-        // Зовнішній шар виконується першим: лічильник і лог бачать підсумок, ліміт стоїть перед кожною спробою.
+        // The outer layer runs first: counter and log see the outcome, the limit applies to every attempt.
         return new MeteredLanguageModel(
             new LoggingLanguageModel(
                 new ValidatingLanguageModel(

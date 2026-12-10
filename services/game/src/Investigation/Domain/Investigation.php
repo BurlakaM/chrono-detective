@@ -59,7 +59,7 @@ final class Investigation
         };
     }
 
-    /** Повторний огляд того самого місця й години безкоштовний. */
+    /** Inspecting the same place and hour again is free. */
     public function inspect(bool $alreadyInspected): void
     {
         $this->assertOpen();
@@ -72,7 +72,7 @@ final class Investigation
         --$this->inspectionsLeft;
     }
 
-    /** Звинуватити можна лише раз. */
+    /** A player may accuse only once. */
     public function accuse(string $personId, bool $isCulprit): void
     {
         $this->assertOpen();

@@ -12,7 +12,7 @@ use Lcobucci\JWT\Token\Builder;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Uuid;
 
-/** Токени доступу для хаба Mercure 1.x (RFC 9068): typ=at+jwt, iss, aud, exp і authorization_details. */
+/** Access tokens for the Mercure 1.x hub (RFC 9068): typ=at+jwt, iss, aud, exp and authorization_details. */
 final readonly class MercureTokens
 {
     private const int SUBSCRIBER_TTL = 3600;

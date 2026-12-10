@@ -40,7 +40,7 @@ final readonly class SimulateCaseCommand
         $caseId = Uuid::v7()->toRfc4122();
 
         $this->commandBus->dispatch(new StartCaseCommand($caseId, $scenario, $seed));
-        // Агрегат сам зупиниться в кінці доби.
+        // The aggregate stops by itself at the end of the day.
         $this->commandBus->dispatch(new AdvanceTimeCommand($caseId, \PHP_INT_MAX));
 
         $view = $this->queryBus->dispatch(new CaseTimelineQuery($caseId))->last(HandledStamp::class)?->getResult();

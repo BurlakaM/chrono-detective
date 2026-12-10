@@ -20,7 +20,7 @@ jobs:
 
       - name: Checks
         run: |
-          # Користувач контейнера (uid 1000) має писати в каталог сервісу.
+          # The container user (uid 1000) must be able to write to the service directory.
           sudo chown -R 1000:1000 services/${{ matrix.service }}
           docker compose run --rm --build -v "$PWD/infra:/infra:ro" ${{ matrix.service }} \
             sh -c 'composer install --no-interaction --no-progress && composer ci && sh /infra/check-arch-probe.sh'

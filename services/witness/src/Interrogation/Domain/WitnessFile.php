@@ -6,7 +6,7 @@ namespace App\Interrogation\Domain;
 
 use App\Shared\Domain\Payload;
 
-/** Усе, що персонаж знає та яким він є. Більше в промпт не потрапляє нічого. */
+/** Everything a character knows and what they are like. Nothing else goes into the prompt. */
 final readonly class WitnessFile
 {
     /** @param list<Fact> $facts */

@@ -23,7 +23,7 @@ final readonly class DbalCaseFiles implements CaseFiles
         $this->storeObservations($caseId, (new Payload($record))->objects('observations'));
 
         unset($record['observations']);
-        // Читаємо одразу, щоб зламане повідомлення не потрапило в проєкцію.
+        // Read right away, so a broken message never reaches the projection.
         $this->toCaseFile($record);
         $this->connection->insert('case_files', [
             'case_id' => $caseId,

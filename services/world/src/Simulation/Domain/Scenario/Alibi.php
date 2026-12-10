@@ -7,7 +7,7 @@ namespace App\Simulation\Domain\Scenario;
 use App\Shared\Domain\Payload;
 use App\Simulation\Domain\GameTime;
 
-/** Що підозрюваний розповідає про момент злочину, якщо саме він винен. */
+/** What a suspect says about the moment of the crime if they turn out to be the culprit. */
 final readonly class Alibi
 {
     public function __construct(

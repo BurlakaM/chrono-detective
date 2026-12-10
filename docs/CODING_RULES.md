@@ -1,32 +1,32 @@
-# Правила коду ChronoDetective
+# ChronoDetective coding rules
 
-## Звідки взяті правила
+## Where the rules come from
 
-| Репозиторій | Що взяли | Стан на 2026-12-08 |
+| Repository | What we took | As of 2026-12-08 |
 |---|---|---|
-| [jorge07/symfony-7-es-cqrs-boilerplate](https://github.com/jorge07/symfony-7-es-cqrs-boilerplate) | Event Sourcing, агрегати, проєкції | MIT, ~1.1k зірок, гілка `symfony-7`, останній коміт 08.2026 |
-| [SorenMesselier-Sentis/template-ddd-symfony-api](https://github.com/SorenMesselier-Sentis/template-ddd-symfony-api) | структура, шини, контролери, Symfony 8 | Apache-2.0, 4 зірки |
-| [alefsalu/orders-service](https://github.com/alefsalu/orders-service) | outbox, value objects, інструменти | MIT, 0 зірок, створений 11.2026 |
-| [k2gl/pragmatic-franken](https://github.com/k2gl/pragmatic-franken) | FrankenPHP, сучасний PHP, обмеження на абстракції | MIT, 4 зірки |
+| [jorge07/symfony-7-es-cqrs-boilerplate](https://github.com/jorge07/symfony-7-es-cqrs-boilerplate) | Event Sourcing, aggregates, projections | MIT, ~1.1k stars, branch `symfony-7`, last commit 08.2026 |
+| [SorenMesselier-Sentis/template-ddd-symfony-api](https://github.com/SorenMesselier-Sentis/template-ddd-symfony-api) | structure, buses, controllers, Symfony 8 | Apache-2.0, 4 stars |
+| [alefsalu/orders-service](https://github.com/alefsalu/orders-service) | outbox, value objects, tooling | MIT, 0 stars, created 11.2026 |
+| [k2gl/pragmatic-franken](https://github.com/k2gl/pragmatic-franken) | FrankenPHP, modern PHP, limits on abstractions | MIT, 4 stars |
 
-Жоден не покриває весь наш стек, і в прочитаному немає cells чи LLM. Три з чотирьох маловідомі, тому це приклади, а не авторитет. Репозиторії прочитані вибірково, код не запускався. Переймаємо підходи, код не копіюємо.
+None of them covers our whole stack, and nothing we read there has cells or an LLM. Three of the four are little known, so they are examples, not an authority. The repositories were read selectively and their code was not run. We adopt approaches and do not copy code.
 
-## 1. Стиль PHP
+## 1. PHP style
 
-- `declare(strict_types=1);` у кожному файлі.
-- Класи `final` за замовчуванням.
-- Команди, запити, події, value objects: `final readonly`.
-- Залежності через constructor promotion.
-- Entity та VO: приватний конструктор + іменовані (`create()`, `fromString()`).
-- Аксесори без `get`: `id()`, `status()`.
-- Фіксовані набори значень: `enum`.
-- Винятки з іменованими конструкторами: `CaseNotFound::withId($id)`.
+- `declare(strict_types=1);` in every file.
+- Classes are `final` by default.
+- Commands, queries, events, value objects: `final readonly`.
+- Dependencies through constructor promotion.
+- Entities and VOs: private constructor plus named ones (`create()`, `fromString()`).
+- Accessors without `get`: `id()`, `status()`.
+- Fixed sets of values: `enum`.
+- Exceptions with named constructors: `CaseNotFound::withId($id)`.
 
-## 2. Шари
+## 2. Layers
 
 ```
 src/<Context>/
-├── Domain/          агрегати, події, VO, порти
+├── Domain/          aggregates, events, VOs, ports
 ├── Application/
 │   ├── Command/<UseCase>/   Command + Handler
 │   └── Query/<UseCase>/     Query + Handler + View
@@ -34,79 +34,83 @@ src/<Context>/
 └── Ui/              Http, Cli
 ```
 
-- `Domain` не залежить ні від чого: ні Symfony, ні Doctrine.
-- `Application` залежить лише від `Domain`.
-- `Infrastructure` і `Ui` не залежать один від одного.
-- Контексти не імпортують код один одного, зв'язок через ID та події.
-- Інтерфейс потрібен тільки на межі з зовнішнім світом (БД, брокер, LLM, файли). Інтерфейси "про запас" не створюємо.
+- `Domain` depends on nothing: neither Symfony nor Doctrine.
+- `Application` depends on `Domain` only.
+- `Infrastructure` and `Ui` do not depend on each other.
+- Contexts do not import each other's code; they are linked through IDs and events.
+- An interface is needed only at the boundary with the outside world (database, broker, LLM, files). No interfaces "just in case".
 
-## 3. CQRS і Messenger
+## 3. CQRS and Messenger
 
-- Три шини: `command.bus`, `query.bus`, `event.bus`.
-- Одна команда = один handler з `__invoke()` і `#[AsMessageHandler(bus: '...')]`.
-- `command.bus` виконує кожну команду в транзакції (`TransactionMiddleware` на DBAL; вбудований `doctrine_transaction` потребує ORM).
-- Query нічого не змінює і повертає View/DTO, ніколи не агрегат.
-- Для async-транспортів обов'язкові `retry_strategy` і `failure_transport`.
+- Three buses: `command.bus`, `query.bus`, `event.bus`.
+- One command = one handler with `__invoke()` and `#[AsMessageHandler(bus: '...')]`.
+- `command.bus` runs every command in a transaction (`TransactionMiddleware` on DBAL; the built-in `doctrine_transaction` needs the ORM).
+- A query changes nothing and returns a View/DTO, never an aggregate.
+- Async transports must have `retry_strategy` and `failure_transport`.
 
 ## 4. Event Sourcing
 
-- Метод агрегата перевіряє правила й записує подію. Стан змінюється лише в `apply*()`.
-- `apply*()` без перевірок і побічних ефектів.
-- Назва події в минулому часі; тип зберігається з версією: `world.person_moved.v1`.
-- Серіалізація явна (`toPayload()` / `fromPayload()`), ім'я класу в БД не пишемо.
-- Записану подію не змінюємо. Новий формат = нова версія + upcaster.
-- Секретів і персональних даних у подіях немає.
-- Проєкцію можна повністю перебудувати з подій.
-- Домен не читає годинник і не викликає `random_int()`: ігровий час є станом агрегата, випадковість дає `SeededRandom` (seed + ключ).
+- An aggregate method checks the rules and records an event. State changes only in `apply*()`.
+- `apply*()` has no checks and no side effects.
+- Event names are in the past tense; the type is stored with a version: `world.person_moved.v1`.
+- Serialisation is explicit (`toPayload()` / `fromPayload()`), class names are not written to the database.
+- A recorded event is never changed. A new format = a new version + an upcaster.
+- Events hold no secrets and no personal data.
+- A projection can be fully rebuilt from events.
+- The domain does not read the clock or call `random_int()`: game time is aggregate state, randomness comes from `SeededRandom` (seed + key).
 
 ## 5. HTTP
 
-- Один контролер = одна дія, `__invoke()`.
-- Вхід через `#[MapRequestPayload]` з DTO і валідацією, без ручного `json_decode`.
-- Контролер лише відправляє повідомлення в шину.
-- Помилки у форматі `application/problem+json`.
-- Префікс `/api/v1`, ключі JSON в одному стилі (`camelCase`).
-- Перевіряємо, що ресурс належить поточному гравцю.
+- One controller = one action, `__invoke()`.
+- Input through `#[MapRequestPayload]` with a DTO and validation, no manual `json_decode`.
+- A controller only dispatches a message to a bus.
+- Errors in the `application/problem+json` format.
+- `/api/v1` prefix, JSON keys in one style (`camelCase`).
+- Check that the resource belongs to the current player.
 
-## 6. Тести
+## 6. Tests
 
-- Домен: unit-тести "дано події → команда → очікувані події", без моків і БД.
-- Handlers та репозиторії: integration з реальним PostgreSQL.
-- HTTP: функціональні тести основних сценаріїв.
-- LLM: тільки `FakeLanguageModel` у CI.
-- Атрибути PHPUnit, назви `test_cannot_accuse_closed_case`.
+- Domain: unit tests "given events → command → expected events", without mocks or a database.
+- Handlers and repositories: integration tests with a real PostgreSQL.
+- HTTP: functional tests of the main scenarios.
+- LLM: only `FakeLanguageModel` in CI.
+- PHPUnit attributes, names like `test_cannot_accuse_closed_case`.
 
-## 7. Помилки з референсів, які не повторюємо
+## 7. Mistakes seen in the references that we do not repeat
 
-| Що побачили | Наше правило |
+| What we saw | Our rule |
 |---|---|
-| Deptrac дозволяє `Application → Infrastructure` | заборонено |
-| Код імпортує те, що власний Deptrac забороняє | CI блокує merge |
-| Повідомлення позначається опублікованим без підтвердження брокера | `published_at` лише після confirm |
-| Немає брокера, а подія все одно "відправлена" | помилка, а не лог |
-| Хеш пароля в event store | секрети не пишемо в події |
-| Крок CI "перевірка покриття" тільки друкує текст | кожна перевірка реально падає |
-| Приватні ключі та справжні секрети в репозиторії | у `.env*` в git лише значення для розробки, справжні секрети в `.env.local` |
-| Порти БД відкриті назовні, образи `:latest` | `127.0.0.1`, зафіксовані версії |
-| Контейнер від root | окремий користувач |
-| README описує не те, що в коді | документацію оновлюємо в тому ж коміті |
+| Deptrac allows `Application → Infrastructure` | forbidden |
+| Code imports what its own Deptrac forbids | CI blocks the merge |
+| A message is marked as published without broker confirmation | `published_at` only after confirm |
+| There is no broker, yet the event is "sent" anyway | an error, not a log line |
+| A password hash in the event store | no secrets in events |
+| A "coverage check" CI step only prints text | every check really fails |
+| Private keys and real secrets in the repository | `.env*` files in git hold development values only, real secrets go to `.env.local` |
+| Database ports open to the outside, `:latest` images | `127.0.0.1`, pinned versions |
+| Container running as root | a separate user |
+| README describes something other than the code | documentation is updated in the same commit |
 
-## 8. Інструменти
+## 8. Tools
 
-Конфіги лежать у кожному сервісі, тут лише суть:
+The configs live in each service, here is only the gist:
 
-| Файл | Що вимагає |
+| File | What it requires |
 |---|---|
-| `phpstan.neon` | level 10, `src` і `tests`, без baseline |
-| `.php-cs-fixer.dist.php` | `@Symfony`, `declare_strict_types`, `strict_param`, snake_case у назвах тестів |
-| `deptrac.yaml` | правила шарів із розділу 2; з фреймворку в `Application` дозволені лише атрибути Messenger |
-| `infra/check-arch-probe.sh` | створює навмисне порушення й перевіряє, що Deptrac його ловить |
+| `phpstan.neon` | level 10, `src` and `tests`, no baseline |
+| `.php-cs-fixer.dist.php` | `@Symfony`, `declare_strict_types`, `strict_param`, snake_case test names |
+| `deptrac.yaml` | the layer rules from section 2; of the framework only Messenger attributes are allowed in `Application` |
+| `infra/check-arch-probe.sh` | creates a deliberate violation and checks that Deptrac catches it |
 
-Один набір команд: `composer ci` у сервісі, `.\dev.ps1 ci` для всіх.
+One set of commands: `composer ci` inside a service, `.\dev.ps1 ci` for everything.
 
 ## 9. Git
 
 - Conventional Commits: `feat(world): add timeline fork`.
-- Перед комітом `.\dev.ps1 ci`.
-- Архітектурні рішення фіксуємо в `docs/adr/`.
-- Коміти без рядка `Co-Authored-By`.
+- `.\dev.ps1 ci` before a commit.
+- Architecture decisions are recorded in `docs/adr/`.
+- Commits carry no `Co-Authored-By` line.
+
+## 10. Language
+
+- Code comments, test data, scripts and documentation are written in English.

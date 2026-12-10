@@ -8,7 +8,7 @@ use App\Llm\Domain\UsageMeter;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Метрики LLM у текстовому форматі Prometheus. Назовні не відкрито: Traefik сюди не веде. */
+/** LLM metrics in the Prometheus text format. Not exposed: Traefik has no route here. */
 final readonly class MetricsController
 {
     public function __construct(private UsageMeter $usage)

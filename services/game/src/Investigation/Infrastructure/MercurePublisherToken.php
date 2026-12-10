@@ -6,7 +6,7 @@ namespace App\Investigation\Infrastructure;
 
 use Symfony\Component\Mercure\Jwt\TokenProviderInterface;
 
-/** Токен видавця для хаба: штатні провайдери Symfony не вміють заголовок typ=at+jwt. */
+/** Publisher token for the hub: the stock Symfony providers cannot set the typ=at+jwt header. */
 final readonly class MercurePublisherToken implements TokenProviderInterface
 {
     public function __construct(private MercureTokens $tokens)

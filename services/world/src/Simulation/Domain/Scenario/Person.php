@@ -11,7 +11,7 @@ final readonly class Person
 {
     /**
      * @param list<RoutineSlot>     $routine
-     * @param array<string, string> $evening locationId => що робить там у момент злочину
+     * @param array<string, string> $evening locationId => what the person does there at the moment of the crime
      */
     private function __construct(
         public string $id,
@@ -40,7 +40,7 @@ final readonly class Person
         return array_find($this->routine, static fn (RoutineSlot $slot): bool => $slot->at->equals($time));
     }
 
-    /** @return non-empty-list<string> де персонаж може бути в указаний час за розкладом */
+    /** @return non-empty-list<string> where the character may be at the given time according to the schedule */
     public function possiblePlacesAt(GameTime $time): array
     {
         $places = [$this->home];

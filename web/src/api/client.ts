@@ -1,6 +1,6 @@
 import type { BranchesView, CaseView, Evidence, Intervention, Subscription, Testimony } from './types'
 
-/** Помилка API у форматі application/problem+json. */
+/** API error in the application/problem+json format. */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -29,7 +29,7 @@ async function toError(response: Response): Promise<ApiError> {
       detail = body.detail
     }
   } catch {
-    // тіло не JSON: покажемо типове повідомлення
+    // the body is not JSON: show a generic message
   }
   return new ApiError(detail ?? STATUS_MESSAGES[response.status] ?? `Error ${response.status}`, response.status)
 }

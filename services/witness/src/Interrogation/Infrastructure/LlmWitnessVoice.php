@@ -33,18 +33,18 @@ final readonly class LlmWitnessVoice implements WitnessVoice
     {
         $messages = [];
         foreach ($history as $past) {
-            // Шаблонна відмова не є словами свідка: з нею в історії модель починає її наслідувати.
+            // A template refusal is not the witness's words: with it in the history the model starts imitating it.
             if ($past->degraded) {
                 continue;
             }
             $messages[] = ChatMessage::user($past->question);
-            // Минулі відповіді в тій самій формі, яку вимагає схема. Звичайний текст тут збиває модель з формату.
+            // Past answers keep the shape the schema requires. Plain text here throws the model off the format.
             $messages[] = ChatMessage::assistant(json_encode(
                 ['reply' => $past->reply, 'mood' => $past->mood->value, 'revealedFactIds' => $past->revealedFactIds],
                 \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE,
             ));
         }
-        // Питання гравця лише як повідомлення користувача, у системний промпт воно не потрапляє.
+        // The player's question is only ever a user message, it never reaches the system prompt.
         $messages[] = ChatMessage::user($question);
 
         try {
@@ -113,7 +113,7 @@ final readonly class LlmWitnessVoice implements WitnessVoice
     }
 
     /**
-     * Докази відкриваються лише для id, які справді є в знаннях цього персонажа.
+     * Evidence is revealed only for ids that really are in this character's knowledge.
      *
      * @param list<string> $ids
      *

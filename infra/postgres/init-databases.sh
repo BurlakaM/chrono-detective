@@ -1,5 +1,5 @@
 #!/bin/sh
-# Окремий користувач, робоча й тестова база на кожен сервіс. Виконується лише при першому старті тому.
+# A separate user, working database and test database per service. Runs only when the volume is first created.
 set -e
 
 for service in world witness game; do

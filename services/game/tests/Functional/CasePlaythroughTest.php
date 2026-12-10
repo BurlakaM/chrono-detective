@@ -42,7 +42,7 @@ final class CasePlaythroughTest extends WebTestCase
         $this->call('POST', $url.'/inspections', $token, ['locationId' => 'library', 'hour' => '17:00']);
         self::assertResponseStatusCodeSame(409);
 
-        // Повторна доставка не дублює дані.
+        // Redelivery does not duplicate data.
         $this->deliverRecord($case['id']);
         $observations = $this->scalar('SELECT count(*) FROM case_observations');
         $this->deliverRecord($case['id']);
@@ -68,11 +68,11 @@ final class CasePlaythroughTest extends WebTestCase
         $this->call('POST', $url.'/accusation', $token, ['personId' => 'matvii']);
         self::assertResponseStatusCodeSame(422);
 
-        $asked = $this->call('POST', $url.'/witnesses/olena/questions', $token, ['question' => 'Де ти була ввечері?']);
+        $asked = $this->call('POST', $url.'/witnesses/olena/questions', $token, ['question' => 'Where were you in the evening?']);
         self::assertResponseIsSuccessful();
         self::assertSame('olena', $asked['personId']);
         self::assertNotEmpty($asked['revealedFacts']);
-        $this->call('POST', $url.'/witnesses/matvii/questions', $token, ['question' => 'Привіт?']);
+        $this->call('POST', $url.'/witnesses/matvii/questions', $token, ['question' => 'Hello?']);
         self::assertResponseStatusCodeSame(422);
         $this->call('POST', $url.'/witnesses/olena/questions', $token, ['question' => '']);
         self::assertResponseStatusCodeSame(422);
@@ -108,7 +108,7 @@ final class CasePlaythroughTest extends WebTestCase
         $request = json_decode($outboxPayload, true);
         self::assertEquals([...$intervention, 'branchId' => $branchId], $request);
 
-        // Поки world не прожив гілку, оглядати нічого.
+        // Until world has played the branch there is nothing to inspect.
         $branchUrl = $url.'/branches/'.$branchId;
         $this->call('POST', $branchUrl.'/inspections', $token, ['locationId' => 'workshop', 'hour' => '21:00']);
         self::assertResponseStatusCodeSame(422);
@@ -120,7 +120,7 @@ final class CasePlaythroughTest extends WebTestCase
         $ready = $this->call('GET', $url.'/branches', $token);
         self::assertTrue($this->rows($ready, 'branches')[0]['ready']);
 
-        // Та сама година в основній історії: місце злочину темне, а в гілці жертва жива.
+        // The same hour in the main timeline: the crime scene is dark, while in the branch the victim is alive.
         $main = $this->call('POST', $url.'/inspections', $token, ['locationId' => 'workshop', 'hour' => '21:00']);
         self::assertSame([], $main['observations']);
         $alternative = $this->call('POST', $branchUrl.'/inspections', $token, ['locationId' => 'workshop', 'hour' => '21:00']);
@@ -129,7 +129,7 @@ final class CasePlaythroughTest extends WebTestCase
         self::assertSame(13, $this->call('GET', $url, $token)['inspectionsLeft']);
         self::assertSame($alternative, $this->call('GET', $branchUrl.'/evidence', $token));
 
-        // Основна історія не змінилася.
+        // The main timeline has not changed.
         self::assertSame([], $this->call('GET', $url.'/evidence', $token)['observations']);
 
         $this->call('POST', $url.'/branches', $token, ['personId' => 'olena', 'locationId' => 'square', 'time' => '20:00']);
@@ -189,7 +189,7 @@ final class CasePlaythroughTest extends WebTestCase
         $case = $this->call('POST', '/api/v1/cases', $token);
         self::assertIsString($case['id']);
 
-        $this->call('POST', '/api/v1/cases/'.$case['id'].'/witnesses/olena/questions', $token, ['question' => 'Привіт?']);
+        $this->call('POST', '/api/v1/cases/'.$case['id'].'/witnesses/olena/questions', $token, ['question' => 'Hello?']);
 
         self::assertResponseStatusCodeSame(409);
     }

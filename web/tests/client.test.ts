@@ -9,13 +9,13 @@ describe('GameApi', () => {
     const doFetch = vi.fn<typeof fetch>().mockResolvedValue(json({ personId: 'olena' }))
     const api = new GameApi(() => 'secret', doFetch)
 
-    await api.ask('case-1', 'olena', 'Де ти була?')
+    await api.ask('case-1', 'olena', 'Where were you?')
 
     const [url, init] = doFetch.mock.calls[0] ?? []
     expect(url).toBe('/api/v1/cases/case-1/witnesses/olena/questions')
     expect(init?.method).toBe('POST')
     expect((init?.headers as Record<string, string>).Authorization).toBe('Bearer secret')
-    expect(init?.body).toBe('{"question":"Де ти була?"}')
+    expect(init?.body).toBe('{"question":"Where were you?"}')
   })
 
   it('does not send Authorization before the player exists', async () => {

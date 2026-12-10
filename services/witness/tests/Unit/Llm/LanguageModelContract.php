@@ -10,7 +10,7 @@ use App\Llm\Domain\JsonSchema;
 use App\Llm\Domain\LanguageModel;
 use App\Llm\Domain\ModelTier;
 
-/** Контракт, який проходить кожен адаптер `LanguageModel`: нові провайдери додають свій підклас. */
+/** The contract every `LanguageModel` adapter passes: new providers add their own subclass. */
 trait LanguageModelContract
 {
     abstract protected function model(): LanguageModel;
@@ -39,8 +39,8 @@ trait LanguageModelContract
     {
         return new CompletionRequest(
             ModelTier::Fast,
-            "Ти свідок.\n[olena-1] 19:00, у бібліотеці ти бачила Тараса.",
-            [ChatMessage::user('Кого ти бачила в бібліотеці?')],
+            "You are a witness.\n[olena-1] 19:00, in the library you saw Taras.",
+            [ChatMessage::user('Whom did you see in the library?')],
             $schema,
             300,
         );

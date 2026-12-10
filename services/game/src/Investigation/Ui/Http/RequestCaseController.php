@@ -19,7 +19,7 @@ final readonly class RequestCaseController extends InvestigationController
     public function __invoke(#[CurrentUser] UserInterface $player): JsonResponse
     {
         $caseId = Uuid::v7()->toRfc4122();
-        // Seed гравцеві не показуємо: знаючи його, можна відтворити розгадку.
+        // The player never sees the seed: with it the solution could be reproduced.
         $this->commandBus->dispatch(new RequestCaseCommand($caseId, $player->getUserIdentifier(), 'clockmaker', random_int(1, \PHP_INT_MAX)));
 
         return $this->answer(new InvestigationQuery($caseId, $player->getUserIdentifier()), Response::HTTP_ACCEPTED);

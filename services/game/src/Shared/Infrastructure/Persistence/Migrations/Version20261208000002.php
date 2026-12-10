@@ -34,7 +34,7 @@ final class Version20261208000002 extends AbstractMigration
                 PRIMARY KEY (case_id, location_id, hour)
             )
             SQL);
-        // Проєкції: повністю відновлюються з inbox.
+        // Projections: fully restored from the inbox.
         $this->addSql('CREATE TABLE case_files (case_id UUID PRIMARY KEY, data JSONB NOT NULL)');
         $this->addSql(<<<'SQL'
             CREATE TABLE case_observations (

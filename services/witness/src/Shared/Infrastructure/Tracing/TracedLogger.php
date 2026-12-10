@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsDecorator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireDecorated;
 
-/** Додає trace id до кожного рядка логу: `docker compose logs | grep <id>` показує шлях через сервіси. */
+/** Adds the trace id to every log line: `docker compose logs | grep <id>` shows the path across services. */
 #[AsDecorator(decorates: 'logger')]
 final class TracedLogger extends AbstractLogger
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Simulation\Domain;
 
-/** Ігровий час як хвилини від півночі. Реальний годинник домен не читає. */
+/** Game time as minutes after midnight. The domain never reads the real clock. */
 final readonly class GameTime
 {
     private function __construct(public int $minutes)

@@ -11,14 +11,14 @@ interface InvestigationRepository
     public function save(Investigation $investigation): void;
 
     /**
-     * Чужа справа для гравця не існує.
+     * Someone else's case does not exist for a player.
      *
      * @throws InvestigationNotFound
      */
     public function get(string $id, string $playerId): Investigation;
 
     /**
-     * Те саме, але з блокуванням рядка до кінця транзакції.
+     * The same, but the row stays locked until the transaction ends.
      *
      * @throws InvestigationNotFound
      */

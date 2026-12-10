@@ -1,30 +1,31 @@
-# 0003. Спостереження без OpenTelemetry SDK
+# 0003. Observability without the OpenTelemetry SDK
 
-Дата: 2026-12-09. Статус: прийнято.
+Date: 2026-12-09. Status: accepted.
 
-## Контекст
+## Context
 
-План згадував OpenTelemetry + Grafana. Потрібно було побачити шлях одного запиту через три сервіси й RabbitMQ
-та мати дашборди латентності, черг і токенів LLM. Розширення `opentelemetry` для PHP збирається з PECL, а колектор і сховище
-трейсів (Tempo) додають ще кілька контейнерів, яких для MVP забагато.
+The plan mentioned OpenTelemetry + Grafana. We needed to see the path of one request through three services and
+RabbitMQ and to have dashboards for latency, queues and LLM tokens. The PHP `opentelemetry` extension is built from
+PECL, and a collector plus a trace store (Tempo) add several more containers, which is too much for the MVP.
 
-## Рішення
+## Decision
 
-- **Trace ID у форматі W3C Trace Context.** `TraceContext` (32 hex) живе в кожному сервісі: HTTP-запит бере заголовок
-  `traceparent` або створює новий trace id; відповідь повертає `X-Trace-Id`; внутрішні виклики `game → world/witness`
-  шлють `traceparent`; `outbox.trace_id` і поле `traceId` конверта несуть його через RabbitMQ; `TraceMessageMiddleware`
-  відновлює його на споживачі. Тому повідомлення, породжені обробкою повідомлення, лишаються в тому самому трейсі.
-- **Логи.** `TracedLogger` декорує `logger` і ставить `[trace <id>]` перед кожним рядком, а консьюмери запущені з `-vv`,
-  щоб логувати кожне оброблене повідомлення. Весь шлях запиту: `.\dev.ps1 trace -TraceId <id>`.
-- **Метрики.** HTTP: вбудований модуль Caddy у FrankenPHP (`/metrics`, лише всередині мережі). Черги: плагін
-  `rabbitmq_prometheus` (`/metrics/detailed?family=queue_coarse_metrics`). LLM: `witness` рахує виклики, токени й час
-  у таблиці `llm_usage` (`MeteredLanguageModel`) і віддає їх на `/internal/metrics`.
-- **Prometheus і Grafana** у compose, дашборд `infra/grafana/dashboards/chrono-overview.json` підключається провіженінгом.
+- **Trace ID in the W3C Trace Context format.** `TraceContext` (32 hex) lives in every service: an HTTP request takes
+  the `traceparent` header or creates a new trace id; the response returns `X-Trace-Id`; internal calls
+  `game → world/witness` send `traceparent`; `outbox.trace_id` and the envelope's `traceId` field carry it through
+  RabbitMQ; `TraceMessageMiddleware` restores it on the consumer. So messages produced while handling a message stay
+  in the same trace.
+- **Logs.** `TracedLogger` decorates `logger` and puts `[trace <id>]` before every line, and consumers run with `-vv`
+  to log every handled message. The whole path of a request: `.\dev.ps1 trace -TraceId <id>`.
+- **Metrics.** HTTP: the built-in Caddy module in FrankenPHP (`/metrics`, inside the network only). Queues: the
+  `rabbitmq_prometheus` plugin (`/metrics/detailed?family=queue_coarse_metrics`). LLM: `witness` counts calls, tokens
+  and time in the `llm_usage` table (`MeteredLanguageModel`) and serves them at `/internal/metrics`.
+- **Prometheus and Grafana** in compose, the `infra/grafana/dashboards/chrono-overview.json` dashboard is provisioned.
 
-## Наслідки
+## Consequences
 
-- Окремих span-ів і графа викликів немає: лише наскрізний id у логах. Якщо знадобиться, `traceparent` уже
-  сумісний з OpenTelemetry, тож SDK і Tempo додаються без зміни протоколу.
-- p95 латентності `game` включає довгі SSE-з'єднання Mercure, тому вона завищена; точніше розділення потребує
-  окремого маршруту для хаба.
-- `/metrics` не має автентифікації й не маршрутизується Traefik; у проді його треба лишити в закритій мережі.
+- There are no separate spans or call graph: only a shared id in the logs. If needed, `traceparent` is already
+  compatible with OpenTelemetry, so the SDK and Tempo can be added without changing the protocol.
+- The p95 latency of `game` includes the long Mercure SSE connections, so it is inflated; separating them needs a
+  dedicated route for the hub.
+- `/metrics` has no authentication and is not routed by Traefik; in production it must stay on a closed network.

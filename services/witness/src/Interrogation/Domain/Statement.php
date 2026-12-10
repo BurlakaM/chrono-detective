@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Interrogation\Domain;
 
-/** Відповідь свідка на питання. Журнал лише дописується, replay модель не викликає. */
+/** A witness's answer to a question. The log is append-only, replay never calls the model. */
 final readonly class Statement
 {
     /** @param list<string> $revealedFactIds */

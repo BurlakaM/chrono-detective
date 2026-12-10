@@ -12,7 +12,7 @@ use App\Shared\Application\Messaging\IntegrationMessage;
 use App\Shared\Domain\Payload;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-/** World прожив гілку до кінця доби: зберігаємо її спостереження й даємо гравцеві її оглядати. */
+/** World has played the branch to the end of the day: store its observations and let the player inspect them. */
 #[AsMessageHandler(bus: 'event.bus')]
 final readonly class BranchRecordedHandler
 {
@@ -29,7 +29,7 @@ final readonly class BranchRecordedHandler
     public function __invoke(IntegrationMessage $message): void
     {
         if ($message->type !== self::TYPE) {
-            return; // черга світу спільна з іншими повідомленнями
+            return; // the world queue also carries other messages
         }
         if (!$this->inbox->remember($message)) {
             return;

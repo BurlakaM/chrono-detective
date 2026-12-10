@@ -30,7 +30,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsAlias(CaseWorldRepository::class)]
 final readonly class EventSourcedCaseWorldRepository implements CaseWorldRepository
 {
-    /** Явний список: у базі лежить тип події, а не ім'я класу. */
+    /** Explicit list: the database stores the event type, not the class name. */
     private const array EVENTS = [
         CaseStarted::class,
         TimeAdvanced::class,

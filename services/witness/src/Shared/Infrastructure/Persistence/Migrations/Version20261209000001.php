@@ -33,7 +33,7 @@ final class Version20261209000001 extends AbstractMigration
                 PRIMARY KEY (case_id, person_id)
             )
             SQL);
-        // Журнал лише дописується: збережену відповідь модель вдруге не генерує.
+        // The log is append-only: a stored answer is never generated twice.
         $this->addSql(<<<'SQL'
             CREATE TABLE statements (
                 id UUID PRIMARY KEY,

@@ -10,7 +10,7 @@ use App\Llm\Domain\InvalidModelOutput;
 use App\Llm\Domain\LanguageModel;
 use JsonSchema\Validator;
 
-/** Перевіряє відповідь за JSON-схемою запиту; при помилці одна повторна спроба. */
+/** Validates the answer against the request's JSON schema; one retry on failure. */
 final readonly class ValidatingLanguageModel implements LanguageModel
 {
     public function __construct(private LanguageModel $inner, private int $attempts = 2)

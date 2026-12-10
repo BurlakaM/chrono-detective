@@ -12,7 +12,7 @@ use App\Investigation\Domain\Observation;
 use App\Investigation\Domain\UnknownSubject;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-/** Лише те, що гравець уже оглянув. */
+/** Only what the player has already inspected. */
 #[AsMessageHandler(bus: 'query.bus')]
 final readonly class EvidenceHandler
 {

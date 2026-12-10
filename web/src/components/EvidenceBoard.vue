@@ -13,7 +13,7 @@ const props = defineProps<{
 
 const place = (id: string): string => props.locations.find((l) => l.id === id)?.name ?? id
 
-/** Для кожної людини: де її бачили й що вона розповіла. */
+/** For each person: where they were seen and what they told. */
 const columns = computed(() =>
   props.people
     .map((person) => ({

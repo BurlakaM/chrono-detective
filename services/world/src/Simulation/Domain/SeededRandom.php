@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Simulation\Domain;
 
 /**
- * Випадковість без стану: результат залежить лише від seed і ключа.
- * Тому replay дає те саме, а втручання в долю одного персонажа
- * (гілки часу) не зсуває вибір інших.
+ * Stateless randomness: the result depends only on the seed and the key.
+ * So replay gives the same outcome, and meddling with one character's fate
+ * (time branches) does not shift anyone else's choices.
  */
 final readonly class SeededRandom
 {

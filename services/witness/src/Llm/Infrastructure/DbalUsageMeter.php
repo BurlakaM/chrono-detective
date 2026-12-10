@@ -10,7 +10,7 @@ use App\Shared\Domain\Payload;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-/** Монотонні лічильники в базі: переживають перезапуск, як цього чекає Prometheus. */
+/** Monotonic counters in the database: they survive restarts, as Prometheus expects. */
 #[AsAlias(UsageMeter::class)]
 final readonly class DbalUsageMeter implements UsageMeter
 {
@@ -20,7 +20,7 @@ final readonly class DbalUsageMeter implements UsageMeter
 
     public function record(string $tier, string $model, bool $succeeded, int $inputTokens, int $outputTokens, int $milliseconds): void
     {
-        // Окреме з'єднання не потрібне: метрика не має відкочуватися разом із запитом, але й падати через неї не варто.
+        // No separate connection: the metric need not roll back with the request, nor should the request fail because of it.
         try {
             $this->connection->executeStatement(
                 'INSERT INTO llm_usage (tier, model, outcome, calls, input_tokens, output_tokens, duration_ms)
@@ -33,7 +33,7 @@ final readonly class DbalUsageMeter implements UsageMeter
                 ['tier' => $tier, 'model' => $model, 'outcome' => $succeeded ? 'ok' : 'failed', 'input' => $inputTokens, 'output' => $outputTokens, 'ms' => $milliseconds],
             );
         } catch (\Throwable) {
-            // Лічильник найкращих зусиль: відповідь свідка важливіша.
+            // Best-effort counter: the witness's answer matters more.
         }
     }
 

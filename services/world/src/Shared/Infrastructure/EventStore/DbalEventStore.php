@@ -17,7 +17,7 @@ final readonly class DbalEventStore
      * @param list<StoredEvent>     $events
      * @param array<string, string> $metadata
      *
-     * @throws StreamVersionConflict якщо хтось дописав потік після $expectedVersion
+     * @throws StreamVersionConflict if someone appended to the stream after $expectedVersion
      */
     public function append(string $streamId, int $expectedVersion, array $events, array $metadata): void
     {

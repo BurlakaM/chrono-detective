@@ -1,30 +1,33 @@
-# 0001. Mercure без `symfony/mercure-bundle`
+# 0001. Mercure without `symfony/mercure-bundle`
 
-Дата: 2026-12-09. Статус: прийнято.
+Date: 2026-12-09. Status: accepted.
 
-## Контекст
+## Context
 
-Гравцеві треба знати, що справа відкрилася, без опитування сервера. Хаб Mercure вбудований у FrankenPHP,
-тож окремий сервіс не потрібен. Під час етапу 4 виявилося:
+The player has to learn that a case has opened without polling the server. The Mercure hub is built into FrankenPHP,
+so no separate service is needed. Stage 4 revealed two things:
 
-1. Бандл `symfony/mercure-bundle` 0.4.3 генерує `config/reference.php` і `config/schema.json` недетермінованим
-   вмістом (рядок `// Default: null` перескакує між полями). У debug-режимі ці файли відстежуються як ресурси,
-   кеш контейнера завжди застарілий, і кожен старт ядра перебудовує контейнер: тести `game` зросли з 6 до 180 секунд.
-2. Хаб Mercure 1.x (FrankenPHP 1.14) не приймає токени, які видають `symfony/mercure` 0.7 та бандл:
-   потрібні `typ: at+jwt`, `iss`, `aud` (абсолютний URL), `exp` і `authorization_details`.
-   Параметр `authorization` у URL прибрано, а `topic` замінено на `match`.
+1. The `symfony/mercure-bundle` 0.4.3 bundle generates `config/reference.php` and `config/schema.json` with
+   non-deterministic content (the `// Default: null` line jumps between fields). In debug mode these files are tracked
+   as resources, the container cache is always stale, and every kernel boot rebuilds the container: the `game` tests
+   grew from 6 to 180 seconds.
+2. The Mercure 1.x hub (FrankenPHP 1.14) rejects the tokens issued by `symfony/mercure` 0.7 and the bundle:
+   it needs `typ: at+jwt`, `iss`, `aud` (an absolute URL), `exp` and `authorization_details`.
+   The `authorization` URL parameter was removed and `topic` was replaced by `match`.
 
-## Рішення
+## Decision
 
-- Використовуємо лише компонент `symfony/mercure` (клас `Hub`) і `lcobucci/jwt`, без бандла.
-- `MercureTokens` у `game/Infrastructure` сам видає токени за RFC 9068. `iss` і `aud` (`MERCURE_RESOURCE_IDENTIFIER`)
-  задані конфігурацією, `aud` закріплений, бо хаб доступний і зсередини мережі, і ззовні.
-- Підписка приватна: тема `/cases/{id}`, токен гравця на одну справу, 1 година. Отримати його можна лише для власної справи.
-- Браузер слухає через `fetch` із заголовком `Authorization`: `EventSource` заголовків не вміє.
-- Публікація найкраща з можливих: збій хаба лише логується, а клієнт має запасне опитування.
+- Use only the `symfony/mercure` component (the `Hub` class) and `lcobucci/jwt`, without the bundle.
+- `MercureTokens` in `game/Infrastructure` issues RFC 9068 tokens itself. `iss` and `aud`
+  (`MERCURE_RESOURCE_IDENTIFIER`) come from configuration; `aud` is pinned because the hub is reachable both from
+  inside the network and from outside.
+- Subscriptions are private: topic `/cases/{id}`, a player token for one case, 1 hour. It can only be obtained for
+  one's own case.
+- The browser listens with `fetch` and an `Authorization` header: `EventSource` cannot send headers.
+- Publishing is best effort: a hub failure is only logged, and the client falls back to polling.
 
-## Наслідки
+## Consequences
 
-- Конфіг хаба лежить у `infra/docker/game/Caddyfile` (копія штатного з увімкненим `mercure`).
-- Справжній `MERCURE_JWT_SECRET` (мінімум 32 байти) задається в `.env.local` або змінній середовища.
-- Якщо бандл виправлять, ADR можна переглянути.
+- The hub config lives in `infra/docker/game/Caddyfile` (a copy of the stock one with `mercure` enabled).
+- The real `MERCURE_JWT_SECRET` (32 bytes minimum) is set in `.env.local` or an environment variable.
+- If the bundle gets fixed, this ADR can be revisited.

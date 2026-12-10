@@ -8,7 +8,7 @@ use App\Investigation\Domain\CaseFiles;
 use App\Shared\Application\Messaging\Inbox;
 use App\Shared\Domain\Payload;
 
-/** Перебудовує проєкцію з отриманих повідомлень. */
+/** Rebuilds the projection from the received messages. */
 final readonly class RebuildCaseFiles
 {
     public function __construct(

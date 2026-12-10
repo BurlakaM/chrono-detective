@@ -5,7 +5,7 @@ const props = defineProps<{
   hours: string[]
   modelValue: string | null
   crimeTime: string
-  /** Години, які вже оглянуто в обраному місці. */
+  /** Hours already inspected at the selected place. */
   inspected: string[]
 }>()
 

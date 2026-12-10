@@ -15,8 +15,8 @@ use App\Simulation\Domain\PublicRecord;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
- * Гравець утрутився в минуле: відгалужуємо гілку, проживаємо її до кінця доби
- * й віддаємо публічний запис. Основна історія не змінюється.
+ * The player meddled with the past: fork a branch, live it to the end of the day
+ * and hand back the public record. The main timeline does not change.
  */
 #[AsMessageHandler(bus: 'event.bus')]
 final readonly class InterventionRequestedHandler
@@ -34,7 +34,7 @@ final readonly class InterventionRequestedHandler
     public function __invoke(IntegrationMessage $message): void
     {
         if ($message->type !== self::REQUESTED) {
-            return; // черга гри спільна з іншими повідомленнями
+            return; // the game queue also carries other messages
         }
         if (!$this->inbox->remember($message)) {
             return;

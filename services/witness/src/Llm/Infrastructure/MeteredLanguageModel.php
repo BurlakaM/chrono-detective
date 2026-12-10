@@ -9,7 +9,7 @@ use App\Llm\Domain\CompletionResult;
 use App\Llm\Domain\LanguageModel;
 use App\Llm\Domain\UsageMeter;
 
-/** Зовнішній шар: рахує кожен підсумковий виклик (разом із повторами всередині), успішний чи ні. */
+/** Outer layer: counts every final call (with its retries), successful or not. */
 final readonly class MeteredLanguageModel implements LanguageModel
 {
     public function __construct(private LanguageModel $inner, private UsageMeter $meter)

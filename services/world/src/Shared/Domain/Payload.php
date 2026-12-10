@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Shared\Domain;
 
-/** Типізоване читання даних, що прийшли ззовні: YAML, JSON з бази. */
+/** Typed reading of data that comes from outside: YAML, JSON from the database. */
 final readonly class Payload
 {
     /** @param array<mixed> $data */
@@ -32,13 +32,13 @@ final readonly class Payload
         return $this->array($key);
     }
 
-    /** @return array<string, string> порожній масив, якщо поля немає */
+    /** @return array<string, string> empty array if the field is missing */
     public function optionalStringMap(string $key): array
     {
         return isset($this->data[$key]) ? $this->stringMap($key) : [];
     }
 
-    /** @return array<string, self> порожній масив, якщо поля немає */
+    /** @return array<string, self> empty array if the field is missing */
     public function optionalObjectMap(string $key): array
     {
         if (!isset($this->data[$key])) {
