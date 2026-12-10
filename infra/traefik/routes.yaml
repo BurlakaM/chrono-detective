@@ -1,21 +1,69 @@
-# Назовні відкриті лише game (API і хаб Mercure) та web. world і witness доступні тільки всередині мережі.
+# Шлюз і маршрутизатор комірок. Назовні відкриті лише game (API і хаб Mercure) та web.
+#
+# Гравець живе в одній комірці, і її назва стоїть на початку його токена (cell-a.<hex>), тому маршрутизація
+# не потребує ні бази, ні окремого сервісу. Запити без токена (реєстрація) йдуть у будь-яку здорову комірку.
+# Нова комірка: по роутеру й сервісу тут, мережа в compose.edge.yaml і ціль у Prometheus.
 http:
   routers:
-    game:
-      rule: PathPrefix(`/api`) || PathPrefix(`/.well-known/mercure`) || Path(`/health`)
+    cell-a:
+      rule: PathPrefix(`/api`) && HeaderRegexp(`Authorization`, `^Bearer cell-a\.`)
       entryPoints: [web]
-      service: game
+      service: game-cell-a
+      priority: 30
+    cell-b:
+      rule: PathPrefix(`/api`) && HeaderRegexp(`Authorization`, `^Bearer cell-b\.`)
+      entryPoints: [web]
+      service: game-cell-b
+      priority: 30
+    # Токен підписника Mercure комірку не називає, тому вона в шляху.
+    hub-cell-a:
+      rule: PathPrefix(`/cells/cell-a/.well-known/mercure`)
+      entryPoints: [web]
+      middlewares: [strip-cell-a]
+      service: game-cell-a
+      priority: 30
+    hub-cell-b:
+      rule: PathPrefix(`/cells/cell-b/.well-known/mercure`)
+      entryPoints: [web]
+      middlewares: [strip-cell-b]
+      service: game-cell-b
+      priority: 30
+    any-cell:
+      rule: PathPrefix(`/api`) || Path(`/health`)
+      entryPoints: [web]
+      service: game-any
       priority: 20
     web:
       rule: PathPrefix(`/`)
       entryPoints: [web]
       service: web
       priority: 1
+  middlewares:
+    strip-cell-a:
+      stripPrefix:
+        prefixes: [/cells/cell-a]
+    strip-cell-b:
+      stripPrefix:
+        prefixes: [/cells/cell-b]
   services:
-    game:
+    game-cell-a:
       loadBalancer:
         servers:
-          - url: http://game:8000
+          - url: http://game-cell-a:8000
+    game-cell-b:
+      loadBalancer:
+        servers:
+          - url: http://game-cell-b:8000
+    # Нові гравці: зупинена комірка вибуває з пулу за перевіркою здоров'я.
+    game-any:
+      loadBalancer:
+        healthCheck:
+          path: /health
+          interval: 3s
+          timeout: 5s
+        servers:
+          - url: http://game-cell-a:8000
+          - url: http://game-cell-b:8000
     web:
       loadBalancer:
         servers:

@@ -8,6 +8,7 @@ use App\Investigation\Domain\CaseSubscription;
 use App\Investigation\Domain\CaseUpdates;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 
@@ -20,6 +21,8 @@ final readonly class MercureCaseUpdates implements CaseUpdates
         private HubInterface $hub,
         private MercureTokens $tokens,
         private LoggerInterface $logger,
+        #[Autowire(env: 'CELL_ID')]
+        private string $cellId,
     ) {
     }
 
@@ -46,7 +49,8 @@ final readonly class MercureCaseUpdates implements CaseUpdates
 
     public function subscriptionFor(string $caseId): CaseSubscription
     {
-        return new CaseSubscription(self::HUB_PATH, self::topic($caseId), $this->tokens->subscriber([self::topic($caseId)]));
+        // Хаб свій у кожній комірці, а токен підписника її не називає, тому комірка є в шляху.
+        return new CaseSubscription('/cells/'.$this->cellId.self::HUB_PATH, self::topic($caseId), $this->tokens->subscriber([self::topic($caseId)]));
     }
 
     private static function topic(string $caseId): string

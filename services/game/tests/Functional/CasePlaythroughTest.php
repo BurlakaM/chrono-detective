@@ -230,6 +230,7 @@ final class CasePlaythroughTest extends WebTestCase
         $data = json_decode((string) $this->client->getResponse()->getContent(), true);
         self::assertIsArray($data);
         self::assertIsString($data['token']);
+        self::assertMatchesRegularExpression('/^cell-a\.[0-9a-f]{64}$/', $data['token']);
 
         return $data['token'];
     }

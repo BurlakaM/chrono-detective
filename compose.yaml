@@ -1,4 +1,6 @@
-name: chrono
+# Одна комірка: world, witness, game зі своїми базою, брокером і кешем.
+# Запуск: .\dev.ps1 up (обидві комірки). Шлюз, фронтенд і спостереження в compose.edge.yaml.
+name: ${CELL_ID:-cell-a}
 
 x-world: &world
   image: chrono-world
@@ -74,6 +76,8 @@ x-worker: &worker
 services:
   world:
     <<: *world
+    # Ім'я з коміркою потрібне шлюзу й Prometheus, які бачать мережі всіх комірок.
+    networks: { default: { aliases: ["world-${CELL_ID:-cell-a}"] } }
     build: { context: ./services/world, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     depends_on:
       postgres: { condition: service_healthy }
@@ -88,6 +92,8 @@ services:
 
   game:
     <<: *game
+    # Ім'я з коміркою потрібне шлюзу й Prometheus, які бачать мережі всіх комірок.
+    networks: { default: { aliases: ["game-${CELL_ID:-cell-a}"] } }
     build: { context: ./services/game, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     depends_on:
       postgres: { condition: service_healthy }
@@ -102,6 +108,8 @@ services:
 
   witness:
     <<: *witness
+    # Ім'я з коміркою потрібне шлюзу й Prometheus, які бачать мережі всіх комірок.
+    networks: { default: { aliases: ["witness-${CELL_ID:-cell-a}"] } }
     build: { context: ./services/witness, dockerfile: ../../infra/docker/php/Dockerfile, target: dev }
     depends_on:
       postgres: { condition: service_healthy }
@@ -110,56 +118,6 @@ services:
   witness-consumer:
     <<: [*worker, *witness]
     command: ["php", "bin/console", "messenger:consume", "incoming", "--bus=event.bus", "--time-limit=3600", "-vv"]
-
-  prometheus:
-    image: prom/prometheus:v3.5.0
-    restart: unless-stopped
-    volumes: ["./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro", "prometheus_data:/prometheus"]
-    ports: ["127.0.0.1:9090:9090"]
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
-      interval: 5s
-      retries: 20
-
-  grafana:
-    image: grafana/grafana:12.1.0
-    restart: unless-stopped
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-chrono_dev}
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-    volumes:
-      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
-      - grafana_data:/var/lib/grafana
-    ports: ["127.0.0.1:3300:3000"]
-    depends_on:
-      prometheus: { condition: service_healthy }
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
-      interval: 5s
-      retries: 30
-
-  web:
-    image: node:22.12-alpine
-    restart: unless-stopped
-    working_dir: /app
-    command: sh -c "npm ci --no-audit --no-fund && npm run dev"
-    volumes: ["./web:/app", "web_node_modules:/app/node_modules"]
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5173/"]
-      interval: 5s
-      retries: 40
-      start_period: 90s
-
-  traefik:
-    image: traefik:v3.8.1
-    restart: unless-stopped
-    command:
-      - --providers.file.filename=/etc/traefik/routes.yaml
-      - --entrypoints.web.address=:80
-    ports: ["127.0.0.1:${HTTP_PORT:-8080}:80"]
-    volumes: ["./infra/traefik/routes.yaml:/etc/traefik/routes.yaml:ro"]
 
   postgres:
     image: postgres:18.7-alpine
@@ -181,6 +139,7 @@ services:
     image: rabbitmq:4.4.1-management-alpine
     restart: unless-stopped
     hostname: rabbitmq
+    networks: { default: { aliases: ["rabbitmq-${CELL_ID:-cell-a}"] } }
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-chrono}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-chrono_dev}
@@ -200,12 +159,13 @@ services:
       interval: 5s
       retries: 20
 
+networks:
+  default:
+    name: chrono-${CELL_ID:-cell-a}
+
 volumes:
   world_var:
   witness_var:
-  web_node_modules:
-  prometheus_data:
-  grafana_data:
   game_var:
   postgres_data:
   rabbitmq_data:

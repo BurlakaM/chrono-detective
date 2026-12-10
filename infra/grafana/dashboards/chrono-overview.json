@@ -50,8 +50,8 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum by (service) (rate(caddy_http_requests_total[1m]))",
-                    "legendFormat": "{{service}}"
+                    "expr": "sum by (cell, service) (rate(caddy_http_requests_total[1m]))",
+                    "legendFormat": "{{cell}} {{service}}"
                 }
             ]
         },
@@ -92,8 +92,8 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "histogram_quantile(0.95, sum by (le, service) (rate(caddy_http_request_duration_seconds_bucket[5m])))",
-                    "legendFormat": "{{service}}"
+                    "expr": "histogram_quantile(0.95, sum by (le, cell, service) (rate(caddy_http_request_duration_seconds_bucket[5m])))",
+                    "legendFormat": "{{cell}} {{service}}"
                 }
             ]
         },
@@ -134,8 +134,8 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum by (service) (rate(caddy_http_request_duration_seconds_count{code=~\"5..\"}[5m]))",
-                    "legendFormat": "{{service}}"
+                    "expr": "sum by (cell, service) (rate(caddy_http_request_duration_seconds_count{code=~\"5..\"}[5m]))",
+                    "legendFormat": "{{cell}} {{service}}"
                 }
             ]
         },
@@ -176,8 +176,8 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum by (queue) (rabbitmq_detailed_queue_messages_ready)",
-                    "legendFormat": "{{queue}}"
+                    "expr": "sum by (cell, queue) (rabbitmq_detailed_queue_messages_ready)",
+                    "legendFormat": "{{cell}} {{queue}}"
                 }
             ]
         },
@@ -218,8 +218,8 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum by (queue) (rabbitmq_detailed_queue_messages_unacked)",
-                    "legendFormat": "{{queue}}"
+                    "expr": "sum by (cell, queue) (rabbitmq_detailed_queue_messages_unacked)",
+                    "legendFormat": "{{cell}} {{queue}}"
                 }
             ]
         },
@@ -260,13 +260,13 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum by (model) (rate(chrono_llm_input_tokens_total[5m])) * 60",
-                    "legendFormat": "вхід {{model}}"
+                    "expr": "sum by (cell, model) (rate(chrono_llm_input_tokens_total[5m])) * 60",
+                    "legendFormat": "вхід {{cell}} {{model}}"
                 },
                 {
                     "refId": "B",
-                    "expr": "sum by (model) (rate(chrono_llm_output_tokens_total[5m])) * 60",
-                    "legendFormat": "вихід {{model}}"
+                    "expr": "sum by (cell, model) (rate(chrono_llm_output_tokens_total[5m])) * 60",
+                    "legendFormat": "вихід {{cell}} {{model}}"
                 }
             ]
         },
@@ -307,8 +307,8 @@
             "targets": [
                 {
                     "refId": "A",
-                    "expr": "sum by (outcome) (rate(chrono_llm_calls_total[5m])) * 60",
-                    "legendFormat": "{{outcome}}"
+                    "expr": "sum by (cell, outcome) (rate(chrono_llm_calls_total[5m])) * 60",
+                    "legendFormat": "{{cell}} {{outcome}}"
                 }
             ]
         },

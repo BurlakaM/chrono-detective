@@ -22,16 +22,30 @@
 |---|---|
 | гра в браузері | http://127.0.0.1:8080 |
 | API (через Traefik) | http://127.0.0.1:8080/health |
-| RabbitMQ UI | http://127.0.0.1:15672 (chrono / chrono_dev) |
+| RabbitMQ UI | http://127.0.0.1:15672 (cell-a), http://127.0.0.1:15673 (cell-b); chrono / chrono_dev |
 | Grafana (дашборд «ChronoDetective: огляд») | http://127.0.0.1:3300 (admin / chrono_dev) |
 | Prometheus | http://127.0.0.1:9090 |
-| PostgreSQL | 127.0.0.1:5432 |
+| PostgreSQL | 127.0.0.1:5432 (cell-a), 127.0.0.1:5442 (cell-b) |
 
 Пройти одну справу через HTTP на запущеному стеку:
 
 ```powershell
 .\dev.ps1 smoke
 ```
+
+## Комірки
+
+`.\dev.ps1 up` піднімає дві незалежні комірки (`cell-a`, `cell-b`: сервіси, бази, черги, кеш) і спільний шлюз.
+Новий гравець потрапляє в одну з них, а його токен (`cell-a.<hex>`) каже шлюзу, куди слати запити.
+
+Зупинити `cell-a`, перевірити, що `cell-b` працює, і повернути її:
+
+```powershell
+.\dev.ps1 failover
+```
+
+Команди `docker compose` без `-p` стосуються `cell-a`; для другої додайте `-p cell-b`. Логи комірки: `.\dev.ps1 logs -Cell cell-b`.
+Подробиці й обмеження в [ADR 0004](docs/adr/0004-cells.md).
 
 ## API гри
 
@@ -67,7 +81,7 @@ Traefik віддає `/api` і Mercure з `game`, решту з Vite (`web/`, Vu
 Перевірки фронтенду (типи, vitest, збірка) входять у `.\dev.ps1 ci`. Окремо:
 
 ```powershell
-docker compose run --rm --no-deps web sh -c "npm ci && npm run ci"
+docker compose -f compose.edge.yaml run --rm --no-deps web sh -c "npm ci && npm run ci"
 ```
 
 ## Спостереження
@@ -101,7 +115,7 @@ LLM_MODEL_SMART=qwen3:8b
 LLM_STRUCTURED_OUTPUT=json_object
 ```
 
-Після зміни env: `docker compose up -d --force-recreate witness witness-consumer`.
+Після зміни env: `.\dev.ps1 up` (перезапускає обидві комірки).
 
 ## Симуляція без гри
 

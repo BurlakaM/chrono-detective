@@ -17,6 +17,8 @@ final readonly class RegisterPlayerController
     public function __construct(
         #[Autowire(service: 'command.bus')]
         private MessageBusInterface $commandBus,
+        #[Autowire(env: 'CELL_ID')]
+        private string $cellId,
     ) {
     }
 
@@ -24,7 +26,8 @@ final readonly class RegisterPlayerController
     public function __invoke(): JsonResponse
     {
         $playerId = Uuid::v7()->toRfc4122();
-        $token = bin2hex(random_bytes(32));
+        // Префікс називає комірку, де живе гравець: за ним шлюз маршрутизує всі його запити.
+        $token = $this->cellId.'.'.bin2hex(random_bytes(32));
         $this->commandBus->dispatch(new RegisterPlayerCommand($playerId, $token));
 
         return new JsonResponse(['playerId' => $playerId, 'token' => $token], Response::HTTP_CREATED);

@@ -31,4 +31,4 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Checks
-        run: docker compose run --rm --no-deps web sh -c 'npm ci --no-audit --no-fund && npm run ci'
+        run: docker compose -f compose.edge.yaml run --rm --no-deps web sh -c 'npm ci --no-audit --no-fund && npm run ci'
