@@ -21,6 +21,9 @@ final readonly class OpenAiCompatibleModel implements LanguageModel
     public const string STRICT = 'strict';
     public const string JSON_OBJECT = 'json_object';
 
+    /** Коди, якими Groq повідомляє, що модель зіпсувала власну відповідь: запит правильний, тож варто повторити. */
+    private const array GENERATION_FAILURES = ['json_validate_failed', 'output_parse_failed', 'tool_use_failed'];
+
     public function __construct(
         private HttpClientInterface $http,
         private string $baseUrl,
@@ -54,8 +57,9 @@ final readonly class OpenAiCompatibleModel implements LanguageModel
         if ($status >= 500) {
             throw LanguageModelUnavailable::because(\sprintf('the provider answered with HTTP %d.', $status));
         }
-        if ($status === 400 && $this->errorCode($raw) === 'json_validate_failed') {
-            throw InvalidModelOutput::generationFailed('HTTP 400 json_validate_failed.');
+        $code = $this->errorCode($raw);
+        if ($status === 400 && \in_array($code, self::GENERATION_FAILURES, true)) {
+            throw InvalidModelOutput::generationFailed(\sprintf('HTTP 400 %s.', $code));
         }
         if ($status >= 400) {
             // Ключ, модель чи параметри налаштовано неправильно: повтор не допоможе.

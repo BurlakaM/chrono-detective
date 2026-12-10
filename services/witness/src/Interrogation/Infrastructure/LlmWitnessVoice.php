@@ -33,8 +33,16 @@ final readonly class LlmWitnessVoice implements WitnessVoice
     {
         $messages = [];
         foreach ($history as $past) {
+            // Шаблонна відмова не є словами свідка: з нею в історії модель починає її наслідувати.
+            if ($past->degraded) {
+                continue;
+            }
             $messages[] = ChatMessage::user($past->question);
-            $messages[] = ChatMessage::assistant($past->reply);
+            // Минулі відповіді в тій самій формі, яку вимагає схема. Звичайний текст тут збиває модель з формату.
+            $messages[] = ChatMessage::assistant(json_encode(
+                ['reply' => $past->reply, 'mood' => $past->mood->value, 'revealedFactIds' => $past->revealedFactIds],
+                \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE,
+            ));
         }
         // Питання гравця лише як повідомлення користувача, у системний промпт воно не потрапляє.
         $messages[] = ChatMessage::user($question);

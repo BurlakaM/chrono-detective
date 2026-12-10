@@ -46,10 +46,13 @@ final class LlmWitnessVoiceTest extends TestCase
         $model = new FakeLanguageModel();
         $past = new Statement('Привіт?', 'Добрий вечір.', Mood::Calm, [], false, 'fake', 1, 1);
 
-        (new LlmWitnessVoice($model))->answer($this->witness(), [$past], 'Де ти була?');
+        $refusal = new Statement('Ти тут?', 'Я зараз не хочу говорити.', Mood::Evasive, [], true, 'none', 0, 0);
+
+        (new LlmWitnessVoice($model))->answer($this->witness(), [$past, $refusal], 'Де ти була?');
 
         $roles = array_map(static fn ($m): string => $m->role->value, $model->requests[0]->messages);
         self::assertSame(['user', 'assistant', 'user'], $roles);
+        self::assertSame('{"reply":"Добрий вечір.","mood":"calm","revealedFactIds":[]}', $model->requests[0]->messages[1]->content);
     }
 
     public function test_unknown_fact_ids_are_dropped(): void
