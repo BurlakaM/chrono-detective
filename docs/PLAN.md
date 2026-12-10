@@ -1,6 +1,6 @@
 # ChronoDetective: план реалізації
 
-Станом на 2026-12-08. Правила коду: [CODING_RULES.md](CODING_RULES.md).
+Станом на 2026-12-10. Правила коду: [CODING_RULES.md](CODING_RULES.md).
 
 ## 1. Що будуємо
 
@@ -25,8 +25,8 @@
 | LLM | Groq через власну абстракцію |
 | Фронтенд | Vue 3 + TypeScript |
 | Якість | PHPStan 2, PHP-CS-Fixer, Deptrac, PHPUnit |
-| Спостереження | OpenTelemetry + Grafana |
-| Запуск | Docker Compose |
+| Спостереження | власний trace id (W3C `traceparent`), Prometheus + Grafana ([ADR 0003](adr/0003-observability.md)) |
+| Запуск | Docker Compose: дві комірки й спільний шлюз |
 
 - Локальний PHP в OSPanel має версію 8.2, а Symfony 8.2 вимагає 8.4. Тому все запускається в Docker, OSPanel не потрібен.
 - Symfony 8.2 підтримується до липня 2027. Далі оновлення на 8.3 і 8.4 LTS.
@@ -184,18 +184,26 @@ LLM_STRUCTURED_OUTPUT=strict    # strict | json_object
 ```
 symphony/
 ├── services/
-│   ├── world/    src/Simulation/{Domain,Application,Infrastructure,Ui}
-│   ├── witness/  src/Interrogation/{...}
-│   └── game/     src/{Investigation,Player}/{...}
+│   ├── world/    src/{Simulation,Shared}, scenarios/
+│   ├── witness/  src/{Interrogation,Llm,Shared}
+│   └── game/     src/{Investigation,Player,Shared}
 ├── contracts/    приклади інтеграційних повідомлень
 ├── web/          Vue
-├── infra/        docker, traefik, grafana
-├── docs/         план, правила, adr/
-├── compose.yaml
-└── dev.ps1       команди розробки (make на Windows не потрібен)
+├── infra/
+│   ├── cells/        env-файл кожної комірки
+│   ├── docker/       образ PHP, Caddyfile для game
+│   ├── traefik/      маршрути між комірками
+│   ├── prometheus/   цілі метрик
+│   ├── grafana/      дашборд і джерело даних
+│   ├── postgres/     створення баз
+│   └── *.ps1, *.sh   smoke, failover, перевірка шарів
+├── docs/             план, правила, adr/
+├── compose.yaml      одна комірка: сервіси, воркери, бази, брокер, кеш
+├── compose.edge.yaml спільне: Traefik, web, Prometheus, Grafana
+└── dev.ps1           команди розробки (make на Windows не потрібен)
 ```
 
-Спільного PHP-коду між сервісами немає, крім технічних дрібниць. Домен ніколи не шариться: сервіси домовляються через `contracts/`. Технічний код обміну повідомленнями поки що скопійований у `world` і `game`.
+Спільного PHP-коду між сервісами немає, крім технічних дрібниць. Домен ніколи не шариться: сервіси домовляються через `contracts/`. Технічний код (обмін повідомленнями, трасування) скопійований у кожен сервіс, якому він потрібен.
 
 ## 6. Етапи
 
